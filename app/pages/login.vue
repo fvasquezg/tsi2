@@ -1,89 +1,88 @@
 <script setup lang="ts">
 import { z } from 'zod'
-import { getApiErrorMessage } from '~/utils/getApiErrorMessage';
+import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
+
 definePageMeta({
     layout: 'auth'
 })
 
 const validarLogin = z.object({
-    correo: z.email({ message: 'Debe ingresar un email válido.' }),
+    correo: z.string().email('Debe ingresar un email válido.'),
+    contrasena: z.string().min(1, 'Debe ingresar su contraseña.')
 })
 
-const iniciandoSesion = ref(false);
-const errorFormulario = ref('');
-
+const colorFondoCamposFormulario = 'bg-fondo-login-admin/10 text-texto-login-admin/70 ring-2 ring-boton'
+const iniciandoSesion = ref(false)
+const errorFormulario = ref('')
 const formularioLogin = reactive({
     correo: '',
     contrasena: ''
-});
-
-async function login() {
-    iniciandoSesion.value = true;
-    errorFormulario.value = '';
-    try {
-        //revisar credenciales usuario
-        await $fetch('/api/auth/empleado/login', {
-            method: 'POST',
-            body: {
-                correo: formularioLogin.correo,
-                contrasena: formularioLogin.contrasena
-            }
-        })
-        await fetchSession();
-        //redireccionar a la pagina de cuentas
-        navigateTo('/addProductos');
-    } catch (err: any) {
-        errorFormulario.value = getApiErrorMessage(err, "No se pudo iniciar sesión");
-    }
-    finally {
-        iniciandoSesion.value = false;
-    }
-}
+})
 
 const { fetch: fetchSession } = useUserSession()
 
-const colorFondoCamposFormulario = 'bg-fondo-login-admin/10 text-texto-login-admin/70 ring-2 ring-boton';
+async function login() {
+    iniciandoSesion.value = true
+    errorFormulario.value = ''
 
+    try {
+        await $fetch('/api/auth/cliente/login', {
+            method: 'POST',
+            body: formularioLogin
+        })
+        await fetchSession()
+        await navigateTo('/')
+    } catch (error: unknown) {
+        errorFormulario.value = getApiErrorMessage(error, 'No se pudo iniciar sesión')
+    } finally {
+        iniciandoSesion.value = false
+    }
+}
 </script>
 
 <template>
-    <div class="relative flex min-h-screen items-center justify-center">
-        <!-- Botón para volver al inicio-->
+    <div class="relative flex min-h-screen items-center justify-center bg-fondo-login-admin px-4">
         <UButton to="/" icon="i-lucide-arrow-left" variant="ghost"
-            class="absolute top-6 left-6 md:top-8 md:left-8 text-texto-login-admin font-semibold hover:bg-fondo-login-admin/10 transition-colors">
+            class="absolute top-6 left-6 font-semibold text-texto-login-admin transition-colors hover:bg-fondo-login-admin/10">
             Volver al inicio
         </UButton>
-        <!-- div donde salen todas las cosas del login -->
-        <div
-            class="rounded-2xl bg-white flex flex-col items-center px-4 sm:px-6 md:px-12 py-4 sm:py-6 md:py-8 border-2 border-borde-login-admin shadow-2xl max-w-sm">
-            <img src="~/assets/images/logo.webp" alt="Logo de la empresa" class="w-16">
-            <h2 class="font-bold text-3xl py-2 text-texto-login-admin">Iniciar Sesión</h2>
-            <h2 class="font-bold text-lg py-2 text-texto-login-admin">Acceso exclusivo para empleados</h2>
-            <p class="mb-4 text-subtexto-login-admin">Ingrese su correo y contraseña</p>
+
+        <div class="w-full max-w-sm rounded-2xl border-2 border-borde-login-admin bg-white px-6 py-8 shadow-2xl">
+            <div class="flex flex-col items-center">
+                <img src="~/assets/images/logo.webp" alt="Logo de PetFood Cartagena" class="w-16">
+                <h1 class="py-2 text-3xl font-bold text-texto-login-admin">Iniciar sesión</h1>
+                <p class="mb-4 text-center text-subtexto-login-admin">Accede a tu cuenta de cliente</p>
+            </div>
+
             <UForm class="space-y-5" :state="formularioLogin" :schema="validarLogin" @submit="login">
-                <!-- Ingreso de correo -->
-                <UFormField label="Correo Electrónico" name="correo" :ui="{ label: 'text-texto-login-admin' }">
-                    <UInput v-model="formularioLogin.correo" class="w-full" placeholder="Ej: correo@gmail.com"
-                        :ui="{ base: colorFondoCamposFormulario }" />
+                <UFormField label="Correo electrónico" name="correo" :ui="{ label: 'text-texto-login-admin' }">
+                    <UInput v-model="formularioLogin.correo" class="w-full" type="email"
+                        placeholder="Ej: correo@gmail.com" :ui="{ base: colorFondoCamposFormulario }" />
                 </UFormField>
 
-                <!-- Ingreso de contraseña -->
                 <UFormField label="Contraseña" name="contrasena" :ui="{ label: 'text-texto-login-admin' }">
-                    <UInput v-model="formularioLogin.contrasena" type="password" class="w-full"
-                        placeholder="Ej: ********" :ui="{ base: colorFondoCamposFormulario }" />
+                    <UInput v-model="formularioLogin.contrasena" class="w-full" type="password"
+                        placeholder="Ingresa tu contraseña" :ui="{ base: colorFondoCamposFormulario }" />
                 </UFormField>
 
-                <!-- Mensaje de error  -->
-                <p v-if="errorFormulario" class="text-red-500 text-sm text-center">
-                    No se ha podido iniciar sesión. Por favor, verifique sus credenciales e intente nuevamente.
+                <p v-if="errorFormulario" class="text-center text-sm text-red-500">
+                    {{ errorFormulario }}
                 </p>
 
-                <!-- Boton de iniciar sesion -->
                 <UButton type="submit" :loading="iniciandoSesion"
-                    class="w-full bg-boton text-texto-login-admin text-center justify-center py-2 px-4 rounded-md hover:bg-boton-hover font-bold transition-colors">
-                    Iniciar
-                    Sesion</UButton>
+                    class="w-full justify-center rounded-md bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover">
+                    Iniciar sesión
+                </UButton>
             </UForm>
+
+            <p class="mt-5 text-center text-sm text-subtexto-login-admin">
+                ¿Aún no tienes cuenta?
+                <NuxtLink to="/registroCliente" class="font-semibold text-texto-login-admin underline">Regístrate</NuxtLink>
+            </p>
+            <p class="mt-3 text-center text-sm text-subtexto-login-admin">
+                <NuxtLink to="/loginAdmin" class="font-semibold text-texto-login-admin underline">Acceso de administración
+                </NuxtLink>
+            </p>
         </div>
     </div>
 </template>

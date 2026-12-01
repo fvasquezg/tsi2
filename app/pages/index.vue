@@ -48,10 +48,6 @@ function limpiarFiltros() {
     categoriaSeleccionada.value = null
 }
 
-// Para bajar al catálogo desde el botón del hero
-function irACatalogo() {
-    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })
-}
 </script>
 
 <template>
@@ -66,7 +62,7 @@ function irACatalogo() {
                 Alimento y snacks de calidad para perros y gatos, con las mejores marcas y atención cercana en el
                 corazón de Cartagena.
             </p>
-            <UButton @click="irACatalogo"
+            <UButton to="/productos"
                 class="bg-boton hover:bg-boton-hover text-texto py-3 px-6 rounded-md font-bold transition-colors">
                 Explorar catálogo
             </UButton>

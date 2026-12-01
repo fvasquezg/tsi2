@@ -24,11 +24,12 @@ const navegacion = [
         { label: 'Gestor productos', to: '/gestorProductos' },
         { label: 'Gestor stock', to: '/gestorStock' },
         { label: 'Gestor comunas', to: '/gestorComunas' },
-    ] : [{ label: 'Login', to: '/login' }]),
+    ] : !user.value ? [{ label: 'Login', to: '/login' }] : []),
 
     ...(user.value?.tipo_cuenta === 1 ? [
         { label: 'Gestor empleados', to: '/gestorEmpleados' },
     ] : []),
+
 ]
 
 // Para logout
@@ -39,6 +40,18 @@ async function logout() {
     await clear();
     await navigateTo('/login');
 }
+
+const opcionesCuenta = computed(() => [
+    [
+        { label: 'Mi cuenta', icon: 'i-lucide-user-round', to: '/miCuenta' },
+        ...(user.value?.tipo_usuario === 'cliente'
+            ? [{ label: 'Mis compras', icon: 'i-lucide-shopping-bag' }]
+            : []),
+    ],
+    [
+        { label: 'Cerrar sesión', icon: 'i-lucide-log-out', onSelect: logout },
+    ],
+])
 </script>
 
 <template>
@@ -49,33 +62,34 @@ async function logout() {
             <!-- TEXTO NAVBAR y para poner logo en caso de que haga falta -->
             <div class="flex flex-col sm:flex-row items-center gap-2 sm:justify-between">
                 <img src="~/assets/images/logo.webp" alt="Logo de la empresa" class="w-16">
-                <h3 class="text-texto font-bold text-lg">PetFood Cartagena</h3>
+                <h3 class="text-texto-login-admin font-bold text-lg">PetFood Cartagena</h3>
             </div>
             <div class="flex flex-col gap-5 sm:flex-row items-center">
                 <!-- botones para ir a lugares -->
                 <nav class="flex flex-wrap items-center justify-center gap-5">
                     <NuxtLink v-for="link in navegacion" :key="link.label" :to="link.to"
                         class="px-3 py-1 rounded-lg text-sm transition-colors" :class="isActive(link.to)
-                            ? 'bg-boton text-texto-login-admin font-bold'
-                            : 'text-texto font-semibold hover:bg-boton-hover'">
+                            ? 'bg-white text-texto-login-admin font-bold'
+                            : 'text-texto-login-admin font-semibold hover:bg-white/40'">
                         {{ link.label }}
                     </NuxtLink>
                 </nav>
-                <!-- Donde sale el nombre de usuario y boton cerrar sesión -->
-                <div class="gap-5 flex items-center">
-                    <!-- Nombre y rol: se muestra para cualquiera con sesión iniciada -->
-                    <div v-if="user" class="flex flex-col rounded-md border-2 border-boton px-4 py-2">
-                        <span class="text-texto text-md">{{ user.nombres }} {{ user.ap_paterno }} {{ user.ap_materno
-                        }}</span>
-                        <span class="text-texto/70 text-sm">{{ user.tipo_cuenta === 1 ? 'Administrador' : 'Empleado'
-                            }}</span>
-                    </div>
-
-                    <UButton v-if="user" @click="logout"
-                        class="bg-amber-200 text-texto py-2 px-4 rounded-xl hover:bg-amber-300 text-md font-bold transition-colors">
-                        Cerrar Sesion
+                <UDropdownMenu v-if="user" :items="opcionesCuenta" :content="{ align: 'end', side: 'bottom' }" :ui="{
+                    content: 'w-56 border-2 border-borde-login-admin bg-white shadow-2xl',
+                    item: 'text-texto-login-admin focus:bg-fondo-login-admin/10 focus:text-texto-login-admin',
+                    separator: 'border-borde-login-admin',
+                }">
+                    <UButton variant="ghost" trailing-icon="i-lucide-chevron-down"
+                        class="flex h-auto items-center gap-2 rounded-xl border-2 border-borde-login-admin bg-white px-3 py-2 text-left text-texto-login-admin hover:bg-fondo-login-admin/10">
+                        <span class="flex flex-col items-start">
+                            <span class="font-semibold">{{ user.nombres }} {{ user.ap_paterno }}</span>
+                            <span class="text-xs text-subtexto-login-admin">
+                                {{ user.tipo_usuario === 'cliente' ? 'Cliente' : user.tipo_cuenta === 1 ?
+                                    'Administrador' : 'Empleado' }}
+                            </span>
+                        </span>
                     </UButton>
-                </div>
+                </UDropdownMenu>
             </div>
         </div>
     </div>
