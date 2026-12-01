@@ -187,9 +187,6 @@ async function guardarContrasena() {
                         <p class="text-sm text-subtexto-login-admin">{{ tipoCuenta }}</p>
                     </div>
                 </div>
-                <span class="w-fit rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
-                    Cuenta activa
-                </span>
             </div>
 
             <div class="p-6 sm:p-8">

@@ -76,11 +76,12 @@ const opcionesCuenta = computed(() => [
                 </nav>
                 <UDropdownMenu v-if="user" :items="opcionesCuenta" :content="{ align: 'end', side: 'bottom' }" :ui="{
                     content: 'w-56 border-2 border-borde-login-admin bg-white shadow-2xl',
-                    item: 'text-texto-login-admin focus:bg-fondo-login-admin/10 focus:text-texto-login-admin',
+                    item: 'bg-white before:bg-white text-texto data-highlighted:not-data-disabled:text-texto data-highlighted:not-data-disabled:bg-white data-highlighted:not-data-disabled:before:bg-white focus:bg-white focus:text-texto',
+                    itemLeadingIcon: 'text-texto/75 group-data-highlighted:not-group-data-disabled:text-texto',
                     separator: 'border-borde-login-admin',
                 }">
                     <UButton variant="ghost" trailing-icon="i-lucide-chevron-down"
-                        class="flex h-auto items-center gap-2 rounded-xl border-2 border-borde-login-admin bg-white px-3 py-2 text-left text-texto-login-admin hover:bg-fondo-login-admin/10">
+                        class="flex h-auto items-center gap-2 rounded-xl border-2 border-borde-login-admin bg-white px-3 py-2 text-left text-texto hover:bg-fondo-login-admin/10 hover:text-texto">
                         <span class="flex flex-col items-start">
                             <span class="font-semibold">{{ user.nombres }} {{ user.ap_paterno }}</span>
                             <span class="text-xs text-subtexto-login-admin">
