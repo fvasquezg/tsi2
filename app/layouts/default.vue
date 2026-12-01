@@ -1,6 +1,11 @@
 <script setup lang="ts">
 const route = useRoute();
 const { user, clear } = useUserSession();
+const { cantidadTotal } = useCarrito()
+const cantidadCarritoVisible = computed(() => cantidadTotal.value > 99 ? '99+' : String(cantidadTotal.value))
+const etiquetaCarrito = computed(() => cantidadTotal.value === 0
+    ? 'Abrir carrito, vacío'
+    : `Abrir carrito, ${cantidadTotal.value} ${cantidadTotal.value === 1 ? 'producto' : 'productos'}`)
 
 // Un link está activo si la ruta coincide exactamente,
 // o si estamos dentro de una subruta (ej: /productos/5 activa /productos).
@@ -10,7 +15,7 @@ function isActive(to: string): boolean {
     return route.path === to || route.path.startsWith(`${to}/`)
 }
 
-const navegacion = [
+const navegacion = computed(() => [
     { label: 'Inicio', to: '/' },
     { label: 'Productos', to: '/productos' },
     { label: 'Marcas', to: '/marcas' },
@@ -30,7 +35,7 @@ const navegacion = [
         { label: 'Gestor empleados', to: '/gestorEmpleados' },
     ] : []),
 
-]
+])
 
 // Para logout
 async function logout() {
@@ -91,6 +96,16 @@ const opcionesCuenta = computed(() => [
                         </span>
                     </UButton>
                 </UDropdownMenu>
+                <NuxtLink v-if="user?.tipo_usuario === 'cliente'" to="/carrito" :aria-label="etiquetaCarrito"
+                    :title="etiquetaCarrito"
+                    class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-borde-login-admin bg-white text-texto-login-admin shadow-sm transition-colors hover:bg-fondo-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boton"
+                    :class="route.path === '/carrito' ? 'ring-2 ring-boton/50' : ''">
+                    <UIcon name="i-lucide-shopping-cart" class="h-6 w-6" />
+                    <span v-if="cantidadTotal > 0"
+                        class="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold leading-none text-white">
+                        {{ cantidadCarritoVisible }}
+                    </span>
+                </NuxtLink>
             </div>
         </div>
     </div>

@@ -404,6 +404,7 @@ export const ModelName = {
   Empleado: 'Empleado',
   ComunasHabilitadas: 'ComunasHabilitadas',
   Cliente: 'Cliente',
+  Carrito: 'Carrito',
   Cupon: 'Cupon',
   Venta: 'Venta',
   Envio: 'Envio',
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "marca" | "categoria" | "producto" | "categoriaProducto" | "empleado" | "comunasHabilitadas" | "cliente" | "cupon" | "venta" | "envio" | "detalleVenta" | "ajusteStock"
+    modelProps: "marca" | "categoria" | "producto" | "categoriaProducto" | "empleado" | "comunasHabilitadas" | "cliente" | "carrito" | "cupon" | "venta" | "envio" | "detalleVenta" | "ajusteStock"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -890,6 +891,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Carrito: {
+      payload: Prisma.$CarritoPayload<ExtArgs>
+      fields: Prisma.CarritoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CarritoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CarritoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload>
+        }
+        findFirst: {
+          args: Prisma.CarritoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CarritoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload>
+        }
+        findMany: {
+          args: Prisma.CarritoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload>[]
+        }
+        create: {
+          args: Prisma.CarritoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload>
+        }
+        createMany: {
+          args: Prisma.CarritoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CarritoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload>
+        }
+        update: {
+          args: Prisma.CarritoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload>
+        }
+        deleteMany: {
+          args: Prisma.CarritoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CarritoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CarritoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarritoPayload>
+        }
+        aggregate: {
+          args: Prisma.CarritoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCarrito>
+        }
+        groupBy: {
+          args: Prisma.CarritoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CarritoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CarritoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CarritoCountAggregateOutputType> | number
+        }
+      }
+    }
     Cupon: {
       payload: Prisma.$CuponPayload<ExtArgs>
       fields: Prisma.CuponFieldRefs
@@ -1341,6 +1408,15 @@ export const ClienteScalarFieldEnum = {
 export type ClienteScalarFieldEnum = (typeof ClienteScalarFieldEnum)[keyof typeof ClienteScalarFieldEnum]
 
 
+export const CarritoScalarFieldEnum = {
+  id_cliente: 'id_cliente',
+  cod_producto: 'cod_producto',
+  cantidad: 'cantidad'
+} as const
+
+export type CarritoScalarFieldEnum = (typeof CarritoScalarFieldEnum)[keyof typeof CarritoScalarFieldEnum]
+
+
 export const CuponScalarFieldEnum = {
   cod_cupon: 'cod_cupon',
   codigo: 'codigo',
@@ -1690,6 +1766,7 @@ export type GlobalOmitConfig = {
   empleado?: Prisma.EmpleadoOmit
   comunasHabilitadas?: Prisma.ComunasHabilitadasOmit
   cliente?: Prisma.ClienteOmit
+  carrito?: Prisma.CarritoOmit
   cupon?: Prisma.CuponOmit
   venta?: Prisma.VentaOmit
   envio?: Prisma.EnvioOmit

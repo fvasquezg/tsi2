@@ -268,6 +268,7 @@ export type ProductoWhereInput = {
   categorias?: Prisma.CategoriaProductoListRelationFilter
   detalles?: Prisma.DetalleVentaListRelationFilter
   ajustes?: Prisma.AjusteStockListRelationFilter
+  carrito?: Prisma.CarritoListRelationFilter
 }
 
 export type ProductoOrderByWithRelationInput = {
@@ -284,6 +285,7 @@ export type ProductoOrderByWithRelationInput = {
   categorias?: Prisma.CategoriaProductoOrderByRelationAggregateInput
   detalles?: Prisma.DetalleVentaOrderByRelationAggregateInput
   ajustes?: Prisma.AjusteStockOrderByRelationAggregateInput
+  carrito?: Prisma.CarritoOrderByRelationAggregateInput
   _relevance?: Prisma.ProductoOrderByRelevanceInput
 }
 
@@ -304,6 +306,7 @@ export type ProductoWhereUniqueInput = Prisma.AtLeast<{
   categorias?: Prisma.CategoriaProductoListRelationFilter
   detalles?: Prisma.DetalleVentaListRelationFilter
   ajustes?: Prisma.AjusteStockListRelationFilter
+  carrito?: Prisma.CarritoListRelationFilter
 }, "cod_producto" | "nom_producto">
 
 export type ProductoOrderByWithAggregationInput = {
@@ -350,6 +353,7 @@ export type ProductoCreateInput = {
   categorias?: Prisma.CategoriaProductoCreateNestedManyWithoutProductoInput
   detalles?: Prisma.DetalleVentaCreateNestedManyWithoutProductoInput
   ajustes?: Prisma.AjusteStockCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUncheckedCreateInput = {
@@ -365,6 +369,7 @@ export type ProductoUncheckedCreateInput = {
   categorias?: Prisma.CategoriaProductoUncheckedCreateNestedManyWithoutProductoInput
   detalles?: Prisma.DetalleVentaUncheckedCreateNestedManyWithoutProductoInput
   ajustes?: Prisma.AjusteStockUncheckedCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoUncheckedCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUpdateInput = {
@@ -379,6 +384,7 @@ export type ProductoUpdateInput = {
   categorias?: Prisma.CategoriaProductoUpdateManyWithoutProductoNestedInput
   detalles?: Prisma.DetalleVentaUpdateManyWithoutProductoNestedInput
   ajustes?: Prisma.AjusteStockUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoUncheckedUpdateInput = {
@@ -394,6 +400,7 @@ export type ProductoUncheckedUpdateInput = {
   categorias?: Prisma.CategoriaProductoUncheckedUpdateManyWithoutProductoNestedInput
   detalles?: Prisma.DetalleVentaUncheckedUpdateManyWithoutProductoNestedInput
   ajustes?: Prisma.AjusteStockUncheckedUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUncheckedUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoCreateManyInput = {
@@ -563,6 +570,20 @@ export type ProductoUpdateOneRequiredWithoutCategoriasNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductoUpdateToOneWithWhereWithoutCategoriasInput, Prisma.ProductoUpdateWithoutCategoriasInput>, Prisma.ProductoUncheckedUpdateWithoutCategoriasInput>
 }
 
+export type ProductoCreateNestedOneWithoutCarritoInput = {
+  create?: Prisma.XOR<Prisma.ProductoCreateWithoutCarritoInput, Prisma.ProductoUncheckedCreateWithoutCarritoInput>
+  connectOrCreate?: Prisma.ProductoCreateOrConnectWithoutCarritoInput
+  connect?: Prisma.ProductoWhereUniqueInput
+}
+
+export type ProductoUpdateOneRequiredWithoutCarritoNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductoCreateWithoutCarritoInput, Prisma.ProductoUncheckedCreateWithoutCarritoInput>
+  connectOrCreate?: Prisma.ProductoCreateOrConnectWithoutCarritoInput
+  upsert?: Prisma.ProductoUpsertWithoutCarritoInput
+  connect?: Prisma.ProductoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductoUpdateToOneWithWhereWithoutCarritoInput, Prisma.ProductoUpdateWithoutCarritoInput>, Prisma.ProductoUncheckedUpdateWithoutCarritoInput>
+}
+
 export type ProductoCreateNestedOneWithoutDetallesInput = {
   create?: Prisma.XOR<Prisma.ProductoCreateWithoutDetallesInput, Prisma.ProductoUncheckedCreateWithoutDetallesInput>
   connectOrCreate?: Prisma.ProductoCreateOrConnectWithoutDetallesInput
@@ -602,6 +623,7 @@ export type ProductoCreateWithoutMarcaInput = {
   categorias?: Prisma.CategoriaProductoCreateNestedManyWithoutProductoInput
   detalles?: Prisma.DetalleVentaCreateNestedManyWithoutProductoInput
   ajustes?: Prisma.AjusteStockCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUncheckedCreateWithoutMarcaInput = {
@@ -616,6 +638,7 @@ export type ProductoUncheckedCreateWithoutMarcaInput = {
   categorias?: Prisma.CategoriaProductoUncheckedCreateNestedManyWithoutProductoInput
   detalles?: Prisma.DetalleVentaUncheckedCreateNestedManyWithoutProductoInput
   ajustes?: Prisma.AjusteStockUncheckedCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoUncheckedCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoCreateOrConnectWithoutMarcaInput = {
@@ -670,6 +693,7 @@ export type ProductoCreateWithoutCategoriasInput = {
   marca: Prisma.MarcaCreateNestedOneWithoutProductosInput
   detalles?: Prisma.DetalleVentaCreateNestedManyWithoutProductoInput
   ajustes?: Prisma.AjusteStockCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUncheckedCreateWithoutCategoriasInput = {
@@ -684,6 +708,7 @@ export type ProductoUncheckedCreateWithoutCategoriasInput = {
   imagen?: string | null
   detalles?: Prisma.DetalleVentaUncheckedCreateNestedManyWithoutProductoInput
   ajustes?: Prisma.AjusteStockUncheckedCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoUncheckedCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoCreateOrConnectWithoutCategoriasInput = {
@@ -713,6 +738,7 @@ export type ProductoUpdateWithoutCategoriasInput = {
   marca?: Prisma.MarcaUpdateOneRequiredWithoutProductosNestedInput
   detalles?: Prisma.DetalleVentaUpdateManyWithoutProductoNestedInput
   ajustes?: Prisma.AjusteStockUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoUncheckedUpdateWithoutCategoriasInput = {
@@ -725,6 +751,81 @@ export type ProductoUncheckedUpdateWithoutCategoriasInput = {
   cod_marca?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detalles?: Prisma.DetalleVentaUncheckedUpdateManyWithoutProductoNestedInput
+  ajustes?: Prisma.AjusteStockUncheckedUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUncheckedUpdateManyWithoutProductoNestedInput
+}
+
+export type ProductoCreateWithoutCarritoInput = {
+  nom_producto: string
+  desc_producto?: string | null
+  stock: number
+  stock_critico: number
+  precio_unitario: number
+  activo?: boolean
+  imagen?: string | null
+  marca: Prisma.MarcaCreateNestedOneWithoutProductosInput
+  categorias?: Prisma.CategoriaProductoCreateNestedManyWithoutProductoInput
+  detalles?: Prisma.DetalleVentaCreateNestedManyWithoutProductoInput
+  ajustes?: Prisma.AjusteStockCreateNestedManyWithoutProductoInput
+}
+
+export type ProductoUncheckedCreateWithoutCarritoInput = {
+  cod_producto?: number
+  nom_producto: string
+  desc_producto?: string | null
+  stock: number
+  stock_critico: number
+  precio_unitario: number
+  cod_marca: number
+  activo?: boolean
+  imagen?: string | null
+  categorias?: Prisma.CategoriaProductoUncheckedCreateNestedManyWithoutProductoInput
+  detalles?: Prisma.DetalleVentaUncheckedCreateNestedManyWithoutProductoInput
+  ajustes?: Prisma.AjusteStockUncheckedCreateNestedManyWithoutProductoInput
+}
+
+export type ProductoCreateOrConnectWithoutCarritoInput = {
+  where: Prisma.ProductoWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductoCreateWithoutCarritoInput, Prisma.ProductoUncheckedCreateWithoutCarritoInput>
+}
+
+export type ProductoUpsertWithoutCarritoInput = {
+  update: Prisma.XOR<Prisma.ProductoUpdateWithoutCarritoInput, Prisma.ProductoUncheckedUpdateWithoutCarritoInput>
+  create: Prisma.XOR<Prisma.ProductoCreateWithoutCarritoInput, Prisma.ProductoUncheckedCreateWithoutCarritoInput>
+  where?: Prisma.ProductoWhereInput
+}
+
+export type ProductoUpdateToOneWithWhereWithoutCarritoInput = {
+  where?: Prisma.ProductoWhereInput
+  data: Prisma.XOR<Prisma.ProductoUpdateWithoutCarritoInput, Prisma.ProductoUncheckedUpdateWithoutCarritoInput>
+}
+
+export type ProductoUpdateWithoutCarritoInput = {
+  nom_producto?: Prisma.StringFieldUpdateOperationsInput | string
+  desc_producto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  stock_critico?: Prisma.IntFieldUpdateOperationsInput | number
+  precio_unitario?: Prisma.IntFieldUpdateOperationsInput | number
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  marca?: Prisma.MarcaUpdateOneRequiredWithoutProductosNestedInput
+  categorias?: Prisma.CategoriaProductoUpdateManyWithoutProductoNestedInput
+  detalles?: Prisma.DetalleVentaUpdateManyWithoutProductoNestedInput
+  ajustes?: Prisma.AjusteStockUpdateManyWithoutProductoNestedInput
+}
+
+export type ProductoUncheckedUpdateWithoutCarritoInput = {
+  cod_producto?: Prisma.IntFieldUpdateOperationsInput | number
+  nom_producto?: Prisma.StringFieldUpdateOperationsInput | string
+  desc_producto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  stock_critico?: Prisma.IntFieldUpdateOperationsInput | number
+  precio_unitario?: Prisma.IntFieldUpdateOperationsInput | number
+  cod_marca?: Prisma.IntFieldUpdateOperationsInput | number
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categorias?: Prisma.CategoriaProductoUncheckedUpdateManyWithoutProductoNestedInput
   detalles?: Prisma.DetalleVentaUncheckedUpdateManyWithoutProductoNestedInput
   ajustes?: Prisma.AjusteStockUncheckedUpdateManyWithoutProductoNestedInput
 }
@@ -740,6 +841,7 @@ export type ProductoCreateWithoutDetallesInput = {
   marca: Prisma.MarcaCreateNestedOneWithoutProductosInput
   categorias?: Prisma.CategoriaProductoCreateNestedManyWithoutProductoInput
   ajustes?: Prisma.AjusteStockCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUncheckedCreateWithoutDetallesInput = {
@@ -754,6 +856,7 @@ export type ProductoUncheckedCreateWithoutDetallesInput = {
   imagen?: string | null
   categorias?: Prisma.CategoriaProductoUncheckedCreateNestedManyWithoutProductoInput
   ajustes?: Prisma.AjusteStockUncheckedCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoUncheckedCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoCreateOrConnectWithoutDetallesInput = {
@@ -783,6 +886,7 @@ export type ProductoUpdateWithoutDetallesInput = {
   marca?: Prisma.MarcaUpdateOneRequiredWithoutProductosNestedInput
   categorias?: Prisma.CategoriaProductoUpdateManyWithoutProductoNestedInput
   ajustes?: Prisma.AjusteStockUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoUncheckedUpdateWithoutDetallesInput = {
@@ -797,6 +901,7 @@ export type ProductoUncheckedUpdateWithoutDetallesInput = {
   imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categorias?: Prisma.CategoriaProductoUncheckedUpdateManyWithoutProductoNestedInput
   ajustes?: Prisma.AjusteStockUncheckedUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUncheckedUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoCreateWithoutAjustesInput = {
@@ -810,6 +915,7 @@ export type ProductoCreateWithoutAjustesInput = {
   marca: Prisma.MarcaCreateNestedOneWithoutProductosInput
   categorias?: Prisma.CategoriaProductoCreateNestedManyWithoutProductoInput
   detalles?: Prisma.DetalleVentaCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoUncheckedCreateWithoutAjustesInput = {
@@ -824,6 +930,7 @@ export type ProductoUncheckedCreateWithoutAjustesInput = {
   imagen?: string | null
   categorias?: Prisma.CategoriaProductoUncheckedCreateNestedManyWithoutProductoInput
   detalles?: Prisma.DetalleVentaUncheckedCreateNestedManyWithoutProductoInput
+  carrito?: Prisma.CarritoUncheckedCreateNestedManyWithoutProductoInput
 }
 
 export type ProductoCreateOrConnectWithoutAjustesInput = {
@@ -853,6 +960,7 @@ export type ProductoUpdateWithoutAjustesInput = {
   marca?: Prisma.MarcaUpdateOneRequiredWithoutProductosNestedInput
   categorias?: Prisma.CategoriaProductoUpdateManyWithoutProductoNestedInput
   detalles?: Prisma.DetalleVentaUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoUncheckedUpdateWithoutAjustesInput = {
@@ -867,6 +975,7 @@ export type ProductoUncheckedUpdateWithoutAjustesInput = {
   imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categorias?: Prisma.CategoriaProductoUncheckedUpdateManyWithoutProductoNestedInput
   detalles?: Prisma.DetalleVentaUncheckedUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUncheckedUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoCreateManyMarcaInput = {
@@ -891,6 +1000,7 @@ export type ProductoUpdateWithoutMarcaInput = {
   categorias?: Prisma.CategoriaProductoUpdateManyWithoutProductoNestedInput
   detalles?: Prisma.DetalleVentaUpdateManyWithoutProductoNestedInput
   ajustes?: Prisma.AjusteStockUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoUncheckedUpdateWithoutMarcaInput = {
@@ -905,6 +1015,7 @@ export type ProductoUncheckedUpdateWithoutMarcaInput = {
   categorias?: Prisma.CategoriaProductoUncheckedUpdateManyWithoutProductoNestedInput
   detalles?: Prisma.DetalleVentaUncheckedUpdateManyWithoutProductoNestedInput
   ajustes?: Prisma.AjusteStockUncheckedUpdateManyWithoutProductoNestedInput
+  carrito?: Prisma.CarritoUncheckedUpdateManyWithoutProductoNestedInput
 }
 
 export type ProductoUncheckedUpdateManyWithoutMarcaInput = {
@@ -927,12 +1038,14 @@ export type ProductoCountOutputType = {
   categorias: number
   detalles: number
   ajustes: number
+  carrito: number
 }
 
 export type ProductoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   categorias?: boolean | ProductoCountOutputTypeCountCategoriasArgs
   detalles?: boolean | ProductoCountOutputTypeCountDetallesArgs
   ajustes?: boolean | ProductoCountOutputTypeCountAjustesArgs
+  carrito?: boolean | ProductoCountOutputTypeCountCarritoArgs
 }
 
 /**
@@ -966,6 +1079,13 @@ export type ProductoCountOutputTypeCountAjustesArgs<ExtArgs extends runtime.Type
   where?: Prisma.AjusteStockWhereInput
 }
 
+/**
+ * ProductoCountOutputType without action
+ */
+export type ProductoCountOutputTypeCountCarritoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CarritoWhereInput
+}
+
 
 export type ProductoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   cod_producto?: boolean
@@ -981,6 +1101,7 @@ export type ProductoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   categorias?: boolean | Prisma.Producto$categoriasArgs<ExtArgs>
   detalles?: boolean | Prisma.Producto$detallesArgs<ExtArgs>
   ajustes?: boolean | Prisma.Producto$ajustesArgs<ExtArgs>
+  carrito?: boolean | Prisma.Producto$carritoArgs<ExtArgs>
   _count?: boolean | Prisma.ProductoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["producto"]>
 
@@ -1004,6 +1125,7 @@ export type ProductoInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   categorias?: boolean | Prisma.Producto$categoriasArgs<ExtArgs>
   detalles?: boolean | Prisma.Producto$detallesArgs<ExtArgs>
   ajustes?: boolean | Prisma.Producto$ajustesArgs<ExtArgs>
+  carrito?: boolean | Prisma.Producto$carritoArgs<ExtArgs>
   _count?: boolean | Prisma.ProductoCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1014,6 +1136,7 @@ export type $ProductoPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     categorias: Prisma.$CategoriaProductoPayload<ExtArgs>[]
     detalles: Prisma.$DetalleVentaPayload<ExtArgs>[]
     ajustes: Prisma.$AjusteStockPayload<ExtArgs>[]
+    carrito: Prisma.$CarritoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     cod_producto: number
@@ -1369,6 +1492,7 @@ export interface Prisma__ProductoClient<T, Null = never, ExtArgs extends runtime
   categorias<T extends Prisma.Producto$categoriasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Producto$categoriasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoriaProductoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   detalles<T extends Prisma.Producto$detallesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Producto$detallesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DetalleVentaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ajustes<T extends Prisma.Producto$ajustesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Producto$ajustesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AjusteStockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  carrito<T extends Prisma.Producto$carritoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Producto$carritoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CarritoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1824,6 +1948,30 @@ export type Producto$ajustesArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.AjusteStockScalarFieldEnum | Prisma.AjusteStockScalarFieldEnum[]
+}
+
+/**
+ * Producto.carrito
+ */
+export type Producto$carritoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Carrito
+   */
+  select?: Prisma.CarritoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Carrito
+   */
+  omit?: Prisma.CarritoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CarritoInclude<ExtArgs> | null
+  where?: Prisma.CarritoWhereInput
+  orderBy?: Prisma.CarritoOrderByWithRelationInput | Prisma.CarritoOrderByWithRelationInput[]
+  cursor?: Prisma.CarritoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CarritoScalarFieldEnum | Prisma.CarritoScalarFieldEnum[]
 }
 
 /**

@@ -58,6 +58,7 @@ export const ModelName = {
   Empleado: 'Empleado',
   ComunasHabilitadas: 'ComunasHabilitadas',
   Cliente: 'Cliente',
+  Carrito: 'Carrito',
   Cupon: 'Cupon',
   Venta: 'Venta',
   Envio: 'Envio',
@@ -161,6 +162,15 @@ export const ClienteScalarFieldEnum = {
 } as const
 
 export type ClienteScalarFieldEnum = (typeof ClienteScalarFieldEnum)[keyof typeof ClienteScalarFieldEnum]
+
+
+export const CarritoScalarFieldEnum = {
+  id_cliente: 'id_cliente',
+  cod_producto: 'cod_producto',
+  cantidad: 'cantidad'
+} as const
+
+export type CarritoScalarFieldEnum = (typeof CarritoScalarFieldEnum)[keyof typeof CarritoScalarFieldEnum]
 
 
 export const CuponScalarFieldEnum = {

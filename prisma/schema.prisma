@@ -40,6 +40,7 @@ model Producto {
   categorias CategoriaProducto[]
   detalles   DetalleVenta[]
   ajustes    AjusteStock[]
+  carrito    Carrito[]
 }
 
 model CategoriaProducto {
@@ -91,6 +92,18 @@ model Cliente {
 
   comuna ComunasHabilitadas @relation(fields: [cod_comuna], references: [cod_comuna])
   ventas Venta[]
+  carrito Carrito[]
+}
+
+model Carrito {
+  id_cliente   Int @db.SmallInt
+  cod_producto Int @db.SmallInt
+  cantidad     Int @db.UnsignedTinyInt
+
+  cliente  Cliente  @relation(fields: [id_cliente], references: [id_cliente], onDelete: Cascade)
+  producto Producto @relation(fields: [cod_producto], references: [cod_producto], onDelete: Cascade)
+
+  @@id([id_cliente, cod_producto])
 }
 
 model Cupon {

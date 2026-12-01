@@ -262,6 +262,7 @@ export type ClienteWhereInput = {
   activa?: Prisma.BoolFilter<"Cliente"> | boolean
   comuna?: Prisma.XOR<Prisma.ComunasHabilitadasScalarRelationFilter, Prisma.ComunasHabilitadasWhereInput>
   ventas?: Prisma.VentaListRelationFilter
+  carrito?: Prisma.CarritoListRelationFilter
 }
 
 export type ClienteOrderByWithRelationInput = {
@@ -277,6 +278,7 @@ export type ClienteOrderByWithRelationInput = {
   activa?: Prisma.SortOrder
   comuna?: Prisma.ComunasHabilitadasOrderByWithRelationInput
   ventas?: Prisma.VentaOrderByRelationAggregateInput
+  carrito?: Prisma.CarritoOrderByRelationAggregateInput
   _relevance?: Prisma.ClienteOrderByRelevanceInput
 }
 
@@ -296,6 +298,7 @@ export type ClienteWhereUniqueInput = Prisma.AtLeast<{
   activa?: Prisma.BoolFilter<"Cliente"> | boolean
   comuna?: Prisma.XOR<Prisma.ComunasHabilitadasScalarRelationFilter, Prisma.ComunasHabilitadasWhereInput>
   ventas?: Prisma.VentaListRelationFilter
+  carrito?: Prisma.CarritoListRelationFilter
 }, "id_cliente" | "correo">
 
 export type ClienteOrderByWithAggregationInput = {
@@ -343,6 +346,7 @@ export type ClienteCreateInput = {
   activa?: boolean
   comuna: Prisma.ComunasHabilitadasCreateNestedOneWithoutClientesInput
   ventas?: Prisma.VentaCreateNestedManyWithoutClienteInput
+  carrito?: Prisma.CarritoCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUncheckedCreateInput = {
@@ -357,6 +361,7 @@ export type ClienteUncheckedCreateInput = {
   contrasena: string
   activa?: boolean
   ventas?: Prisma.VentaUncheckedCreateNestedManyWithoutClienteInput
+  carrito?: Prisma.CarritoUncheckedCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUpdateInput = {
@@ -370,6 +375,7 @@ export type ClienteUpdateInput = {
   activa?: Prisma.BoolFieldUpdateOperationsInput | boolean
   comuna?: Prisma.ComunasHabilitadasUpdateOneRequiredWithoutClientesNestedInput
   ventas?: Prisma.VentaUpdateManyWithoutClienteNestedInput
+  carrito?: Prisma.CarritoUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateInput = {
@@ -384,6 +390,7 @@ export type ClienteUncheckedUpdateInput = {
   contrasena?: Prisma.StringFieldUpdateOperationsInput | string
   activa?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ventas?: Prisma.VentaUncheckedUpdateManyWithoutClienteNestedInput
+  carrito?: Prisma.CarritoUncheckedUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteCreateManyInput = {
@@ -535,6 +542,20 @@ export type ClienteUncheckedUpdateManyWithoutComunaNestedInput = {
   deleteMany?: Prisma.ClienteScalarWhereInput | Prisma.ClienteScalarWhereInput[]
 }
 
+export type ClienteCreateNestedOneWithoutCarritoInput = {
+  create?: Prisma.XOR<Prisma.ClienteCreateWithoutCarritoInput, Prisma.ClienteUncheckedCreateWithoutCarritoInput>
+  connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutCarritoInput
+  connect?: Prisma.ClienteWhereUniqueInput
+}
+
+export type ClienteUpdateOneRequiredWithoutCarritoNestedInput = {
+  create?: Prisma.XOR<Prisma.ClienteCreateWithoutCarritoInput, Prisma.ClienteUncheckedCreateWithoutCarritoInput>
+  connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutCarritoInput
+  upsert?: Prisma.ClienteUpsertWithoutCarritoInput
+  connect?: Prisma.ClienteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClienteUpdateToOneWithWhereWithoutCarritoInput, Prisma.ClienteUpdateWithoutCarritoInput>, Prisma.ClienteUncheckedUpdateWithoutCarritoInput>
+}
+
 export type ClienteCreateNestedOneWithoutVentasInput = {
   create?: Prisma.XOR<Prisma.ClienteCreateWithoutVentasInput, Prisma.ClienteUncheckedCreateWithoutVentasInput>
   connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutVentasInput
@@ -559,6 +580,7 @@ export type ClienteCreateWithoutComunaInput = {
   contrasena: string
   activa?: boolean
   ventas?: Prisma.VentaCreateNestedManyWithoutClienteInput
+  carrito?: Prisma.CarritoCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUncheckedCreateWithoutComunaInput = {
@@ -572,6 +594,7 @@ export type ClienteUncheckedCreateWithoutComunaInput = {
   contrasena: string
   activa?: boolean
   ventas?: Prisma.VentaUncheckedCreateNestedManyWithoutClienteInput
+  carrito?: Prisma.CarritoUncheckedCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteCreateOrConnectWithoutComunaInput = {
@@ -616,6 +639,76 @@ export type ClienteScalarWhereInput = {
   activa?: Prisma.BoolFilter<"Cliente"> | boolean
 }
 
+export type ClienteCreateWithoutCarritoInput = {
+  correo: string
+  nombres: string
+  ap_paterno: string
+  ap_materno: string
+  direccion: string
+  fono: string
+  contrasena: string
+  activa?: boolean
+  comuna: Prisma.ComunasHabilitadasCreateNestedOneWithoutClientesInput
+  ventas?: Prisma.VentaCreateNestedManyWithoutClienteInput
+}
+
+export type ClienteUncheckedCreateWithoutCarritoInput = {
+  id_cliente?: number
+  correo: string
+  nombres: string
+  ap_paterno: string
+  ap_materno: string
+  direccion: string
+  cod_comuna: number
+  fono: string
+  contrasena: string
+  activa?: boolean
+  ventas?: Prisma.VentaUncheckedCreateNestedManyWithoutClienteInput
+}
+
+export type ClienteCreateOrConnectWithoutCarritoInput = {
+  where: Prisma.ClienteWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClienteCreateWithoutCarritoInput, Prisma.ClienteUncheckedCreateWithoutCarritoInput>
+}
+
+export type ClienteUpsertWithoutCarritoInput = {
+  update: Prisma.XOR<Prisma.ClienteUpdateWithoutCarritoInput, Prisma.ClienteUncheckedUpdateWithoutCarritoInput>
+  create: Prisma.XOR<Prisma.ClienteCreateWithoutCarritoInput, Prisma.ClienteUncheckedCreateWithoutCarritoInput>
+  where?: Prisma.ClienteWhereInput
+}
+
+export type ClienteUpdateToOneWithWhereWithoutCarritoInput = {
+  where?: Prisma.ClienteWhereInput
+  data: Prisma.XOR<Prisma.ClienteUpdateWithoutCarritoInput, Prisma.ClienteUncheckedUpdateWithoutCarritoInput>
+}
+
+export type ClienteUpdateWithoutCarritoInput = {
+  correo?: Prisma.StringFieldUpdateOperationsInput | string
+  nombres?: Prisma.StringFieldUpdateOperationsInput | string
+  ap_paterno?: Prisma.StringFieldUpdateOperationsInput | string
+  ap_materno?: Prisma.StringFieldUpdateOperationsInput | string
+  direccion?: Prisma.StringFieldUpdateOperationsInput | string
+  fono?: Prisma.StringFieldUpdateOperationsInput | string
+  contrasena?: Prisma.StringFieldUpdateOperationsInput | string
+  activa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  comuna?: Prisma.ComunasHabilitadasUpdateOneRequiredWithoutClientesNestedInput
+  ventas?: Prisma.VentaUpdateManyWithoutClienteNestedInput
+}
+
+export type ClienteUncheckedUpdateWithoutCarritoInput = {
+  id_cliente?: Prisma.IntFieldUpdateOperationsInput | number
+  correo?: Prisma.StringFieldUpdateOperationsInput | string
+  nombres?: Prisma.StringFieldUpdateOperationsInput | string
+  ap_paterno?: Prisma.StringFieldUpdateOperationsInput | string
+  ap_materno?: Prisma.StringFieldUpdateOperationsInput | string
+  direccion?: Prisma.StringFieldUpdateOperationsInput | string
+  cod_comuna?: Prisma.IntFieldUpdateOperationsInput | number
+  fono?: Prisma.StringFieldUpdateOperationsInput | string
+  contrasena?: Prisma.StringFieldUpdateOperationsInput | string
+  activa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ventas?: Prisma.VentaUncheckedUpdateManyWithoutClienteNestedInput
+}
+
 export type ClienteCreateWithoutVentasInput = {
   correo: string
   nombres: string
@@ -626,6 +719,7 @@ export type ClienteCreateWithoutVentasInput = {
   contrasena: string
   activa?: boolean
   comuna: Prisma.ComunasHabilitadasCreateNestedOneWithoutClientesInput
+  carrito?: Prisma.CarritoCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUncheckedCreateWithoutVentasInput = {
@@ -639,6 +733,7 @@ export type ClienteUncheckedCreateWithoutVentasInput = {
   fono: string
   contrasena: string
   activa?: boolean
+  carrito?: Prisma.CarritoUncheckedCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteCreateOrConnectWithoutVentasInput = {
@@ -667,6 +762,7 @@ export type ClienteUpdateWithoutVentasInput = {
   contrasena?: Prisma.StringFieldUpdateOperationsInput | string
   activa?: Prisma.BoolFieldUpdateOperationsInput | boolean
   comuna?: Prisma.ComunasHabilitadasUpdateOneRequiredWithoutClientesNestedInput
+  carrito?: Prisma.CarritoUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateWithoutVentasInput = {
@@ -680,6 +776,7 @@ export type ClienteUncheckedUpdateWithoutVentasInput = {
   fono?: Prisma.StringFieldUpdateOperationsInput | string
   contrasena?: Prisma.StringFieldUpdateOperationsInput | string
   activa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carrito?: Prisma.CarritoUncheckedUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteCreateManyComunaInput = {
@@ -704,6 +801,7 @@ export type ClienteUpdateWithoutComunaInput = {
   contrasena?: Prisma.StringFieldUpdateOperationsInput | string
   activa?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ventas?: Prisma.VentaUpdateManyWithoutClienteNestedInput
+  carrito?: Prisma.CarritoUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateWithoutComunaInput = {
@@ -717,6 +815,7 @@ export type ClienteUncheckedUpdateWithoutComunaInput = {
   contrasena?: Prisma.StringFieldUpdateOperationsInput | string
   activa?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ventas?: Prisma.VentaUncheckedUpdateManyWithoutClienteNestedInput
+  carrito?: Prisma.CarritoUncheckedUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateManyWithoutComunaInput = {
@@ -738,10 +837,12 @@ export type ClienteUncheckedUpdateManyWithoutComunaInput = {
 
 export type ClienteCountOutputType = {
   ventas: number
+  carrito: number
 }
 
 export type ClienteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ventas?: boolean | ClienteCountOutputTypeCountVentasArgs
+  carrito?: boolean | ClienteCountOutputTypeCountCarritoArgs
 }
 
 /**
@@ -761,6 +862,13 @@ export type ClienteCountOutputTypeCountVentasArgs<ExtArgs extends runtime.Types.
   where?: Prisma.VentaWhereInput
 }
 
+/**
+ * ClienteCountOutputType without action
+ */
+export type ClienteCountOutputTypeCountCarritoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CarritoWhereInput
+}
+
 
 export type ClienteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id_cliente?: boolean
@@ -775,6 +883,7 @@ export type ClienteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   activa?: boolean
   comuna?: boolean | Prisma.ComunasHabilitadasDefaultArgs<ExtArgs>
   ventas?: boolean | Prisma.Cliente$ventasArgs<ExtArgs>
+  carrito?: boolean | Prisma.Cliente$carritoArgs<ExtArgs>
   _count?: boolean | Prisma.ClienteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cliente"]>
 
@@ -797,6 +906,7 @@ export type ClienteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ClienteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   comuna?: boolean | Prisma.ComunasHabilitadasDefaultArgs<ExtArgs>
   ventas?: boolean | Prisma.Cliente$ventasArgs<ExtArgs>
+  carrito?: boolean | Prisma.Cliente$carritoArgs<ExtArgs>
   _count?: boolean | Prisma.ClienteCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -805,6 +915,7 @@ export type $ClientePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     comuna: Prisma.$ComunasHabilitadasPayload<ExtArgs>
     ventas: Prisma.$VentaPayload<ExtArgs>[]
+    carrito: Prisma.$CarritoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id_cliente: number
@@ -1159,6 +1270,7 @@ export interface Prisma__ClienteClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   comuna<T extends Prisma.ComunasHabilitadasDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ComunasHabilitadasDefaultArgs<ExtArgs>>): Prisma.Prisma__ComunasHabilitadasClient<runtime.Types.Result.GetResult<Prisma.$ComunasHabilitadasPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ventas<T extends Prisma.Cliente$ventasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cliente$ventasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VentaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  carrito<T extends Prisma.Cliente$carritoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cliente$carritoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CarritoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1567,6 +1679,30 @@ export type Cliente$ventasArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.VentaScalarFieldEnum | Prisma.VentaScalarFieldEnum[]
+}
+
+/**
+ * Cliente.carrito
+ */
+export type Cliente$carritoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Carrito
+   */
+  select?: Prisma.CarritoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Carrito
+   */
+  omit?: Prisma.CarritoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CarritoInclude<ExtArgs> | null
+  where?: Prisma.CarritoWhereInput
+  orderBy?: Prisma.CarritoOrderByWithRelationInput | Prisma.CarritoOrderByWithRelationInput[]
+  cursor?: Prisma.CarritoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CarritoScalarFieldEnum | Prisma.CarritoScalarFieldEnum[]
 }
 
 /**

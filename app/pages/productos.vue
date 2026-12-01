@@ -2,6 +2,7 @@
 import type { Producto, ProductosPaginados } from '~/types/producto'
 import type { Marca } from '~/types/marca'
 import type { Categoria } from '~/types/categoria'
+import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
 
 type OrdenProductos = 'recomendados' | 'nombre' | 'precioAsc' | 'precioDesc'
 
@@ -15,6 +16,12 @@ const categoriasSeleccionadas = ref<number[]>([])
 const ordenSeleccionado = ref<OrdenProductos>('recomendados')
 const mostrarDetalleProducto = ref(false)
 const productoDetalle = ref<Producto | null>(null)
+const { user } = useUserSession()
+const { agregar, listo: carritoListo, actualizando: actualizandoCarrito } = useCarrito()
+const toast = useToast()
+const puedeAgregarAlCarrito = computed(() =>
+    user.value?.tipo_usuario === 'cliente' && carritoListo.value && !actualizandoCarrito.value
+)
 
 watch(busqueda, (texto, _anterior, onCleanup) => {
     const temporizador = setTimeout(() => {
@@ -99,6 +106,20 @@ function estadoStock(producto: Producto) {
 function abrirDetalle(producto: Producto) {
     productoDetalle.value = producto
     mostrarDetalleProducto.value = true
+}
+
+async function agregarAlCarrito(producto: Producto) {
+    try {
+        await agregar(producto.cod_producto)
+        toast.add({ title: 'Agregado al carrito', description: `${producto.nom_producto} se agregó correctamente.` })
+    } catch (error) {
+        console.error('No se pudo agregar el producto al carrito.', error)
+        toast.add({
+            color: 'error',
+            title: 'No se pudo agregar el producto',
+            description: getApiErrorMessage(error, 'Intenta nuevamente.')
+        })
+    }
 }
 </script>
 
@@ -269,8 +290,10 @@ function abrirDetalle(producto: Producto) {
                             </div>
                         </button>
 
-                        <button type="button"
-                            class="mx-4 mb-4 mt-2 w-[calc(100%-2rem)] rounded-lg bg-boton px-4 py-2.5 font-bold text-texto-login-admin transition-colors hover:bg-boton-hover">
+                        <button v-if="user?.tipo_usuario === 'cliente'" type="button"
+                            :disabled="producto.stock <= 0 || !puedeAgregarAlCarrito"
+                            class="mx-4 mb-4 mt-2 w-[calc(100%-2rem)] rounded-lg bg-boton px-4 py-2.5 font-bold text-texto-login-admin transition-colors hover:bg-boton-hover disabled:cursor-not-allowed disabled:opacity-50"
+                            @click="agregarAlCarrito(producto)">
                             Agregar
                         </button>
                     </article>
@@ -332,8 +355,10 @@ function abrirDetalle(producto: Producto) {
                     <p class="border-t border-borde-login-admin pt-3 text-2xl font-extrabold text-texto-login-admin">
                         {{ formatearPrecio(productoDetalle.precio_unitario) }}
                     </p>
-                    <button type="button"
-                        class="mt-3 w-fit min-w-36 rounded-lg bg-boton px-6 py-2.5 font-bold text-texto-login-admin transition-colors hover:bg-boton-hover">
+                    <button v-if="user?.tipo_usuario === 'cliente'" type="button"
+                        :disabled="productoDetalle.stock <= 0 || !puedeAgregarAlCarrito"
+                        class="mt-3 w-fit min-w-36 rounded-lg bg-boton px-6 py-2.5 font-bold text-texto-login-admin transition-colors hover:bg-boton-hover disabled:cursor-not-allowed disabled:opacity-50"
+                        @click="agregarAlCarrito(productoDetalle)">
                         Agregar
                     </button>
                 </div>
