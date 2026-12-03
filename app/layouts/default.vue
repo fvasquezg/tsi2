@@ -49,6 +49,18 @@ const opcionesGestores = computed(() => {
 
 const gestorActivo = computed(() => opcionesGestores.value.some(opcion => isActive(opcion.to)))
 
+const opcionesInformes = computed(() => {
+    if (user.value?.tipo_usuario !== 'empleado' || user.value.tipo_cuenta !== 1) return []
+
+    return [
+        { label: 'Informe de ventas', to: '/informes/ventas' },
+        { label: 'Informe de pedidos', to: '/informes/pedidos' },
+        { label: 'Informe de stock', to: '/informes/stock' }
+    ]
+})
+
+const informeActivo = computed(() => opcionesInformes.value.some(opcion => isActive(opcion.to)))
+
 // Para logout
 async function logout() {
     if (cerrandoSesion.value) return
@@ -116,6 +128,22 @@ const opcionesCuenta = computed(() => [
                                 : 'text-texto-login-admin font-semibold hover:bg-white/40'"
                         >
                             Gestores
+                        </UButton>
+                    </UDropdownMenu>
+                    <UDropdownMenu v-if="opcionesInformes.length" :items="opcionesInformes"
+                        :content="{ align: 'start', side: 'bottom' }" :ui="{
+                            content: 'w-56 border-2 border-borde-login-admin bg-white shadow-2xl',
+                            item: 'bg-white before:bg-white text-texto data-highlighted:not-data-disabled:text-texto data-highlighted:not-data-disabled:bg-white data-highlighted:not-data-disabled:before:bg-white focus:bg-white focus:text-texto',
+                        }">
+                        <UButton
+                            variant="ghost"
+                            trailing-icon="i-lucide-chevron-down"
+                            class="rounded-lg px-3 py-1 text-sm transition-colors"
+                            :class="informeActivo
+                                ? 'bg-white text-texto-login-admin font-bold'
+                                : 'text-texto-login-admin font-semibold hover:bg-white/40'"
+                        >
+                            Informes
                         </UButton>
                     </UDropdownMenu>
                 </nav>
