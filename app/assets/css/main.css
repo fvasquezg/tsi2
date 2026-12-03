@@ -56,6 +56,10 @@
   min-height: 0;
 }
 
+[role="switch"][data-state="unchecked"] {
+  background-color: #d1d5db;
+}
+
 :where(a[class~="bg-boton"], a[class~="bg-boton-eliminar"]) {
   box-sizing: border-box;
   display: inline-flex;
