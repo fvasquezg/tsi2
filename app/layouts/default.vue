@@ -51,7 +51,7 @@ const opcionesCuenta = computed(() => [
     [
         { label: 'Mi cuenta', icon: 'i-lucide-user-round', to: '/miCuenta' },
         ...(user.value?.tipo_usuario === 'cliente'
-            ? [{ label: 'Mis compras', icon: 'i-lucide-shopping-bag' }]
+            ? [{ label: 'Mis compras', icon: 'i-lucide-shopping-bag', to: '/misCompras' }]
             : []),
     ],
     [
