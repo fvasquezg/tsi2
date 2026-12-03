@@ -301,7 +301,10 @@ function abrirConfirmacionCancelacion() {
                         pedido.cod_venta }}</h1>
                     <p class="mt-2 text-texto/80">Fecha: {{ formatearFecha(pedido.fecha) }}</p>
                 </div>
-                <span class="w-fit rounded-full bg-boton/15 px-3 py-1 text-sm font-bold text-texto-login-admin">
+                <span
+                    class="w-fit rounded-full px-3 py-1 text-sm font-bold"
+                    :class="pedido.estado === 5 ? 'bg-boton-eliminar text-white' : 'bg-boton/15 text-texto-login-admin'"
+                >
                     {{ nombreEstado(pedido.estado) }}
                 </span>
             </header>
@@ -389,7 +392,7 @@ function abrirConfirmacionCancelacion() {
                             </UButton>
                         </div>
                     </template>
-                    <UAlert v-else color="warning" variant="subtle" title="Pedido cancelado"
+                    <UAlert v-else color="error" variant="subtle" title="Pedido cancelado"
                         description="El registro se conserva en el historial y el stock se devolvió al inventario." />
                 </section>
             </div>

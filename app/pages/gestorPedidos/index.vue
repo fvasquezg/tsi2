@@ -258,7 +258,10 @@ async function generarInforme() {
                     </p>
                 </div>
                 <div class="flex shrink-0 flex-wrap items-center gap-3">
-                    <span class="rounded-full bg-boton/15 px-3 py-1 text-sm font-bold text-texto-login-admin">
+                    <span
+                        class="rounded-full px-3 py-1 text-sm font-bold"
+                        :class="pedido.estado === 5 ? 'bg-boton-eliminar text-white' : 'bg-boton/15 text-texto-login-admin'"
+                    >
                         {{ estadoTexto(pedido.estado) }}
                     </span>
                     <span class="font-extrabold text-texto-login-admin">{{ formatearPrecio(pedido.total) }}</span>
