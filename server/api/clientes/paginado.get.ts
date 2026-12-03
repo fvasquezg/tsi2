@@ -49,6 +49,7 @@ export default defineEventHandler(async (event) => {
             ap_paterno: true,
             ap_materno: true,
             direccion: true,
+            cod_comuna: true,
             fono: true,
             activa: true,
             comuna: { select: { nom_comuna: true } },
