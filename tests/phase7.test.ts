@@ -8,7 +8,7 @@ Object.assign(globalThis, {
 
 const { registrarAjusteStock } = await import('../server/utils/ajusteStockTx')
 const { guardarImagenCatalogo } = await import('../server/utils/imagenCatalogo')
-const { esquemaProductoAdmin } = await import('../server/utils/validacionesAdmin')
+const { esquemaProductoAdmin, validarProductoAdmin } = await import('../server/utils/validacionesAdmin')
 
 type DatosAjuste = {
     cod_producto: number
@@ -124,6 +124,27 @@ test('el validador de productos rechaza montos fraccionarios y categorías repet
     assert.equal(esquemaProductoAdmin.safeParse(datos).success, false)
     assert.equal(esquemaProductoAdmin.safeParse({ ...datos, categorias: [1], precio_unitario: 1.5 }).success, false)
     assert.equal(esquemaProductoAdmin.safeParse({ ...datos, categorias: [1] }).success, true)
+})
+
+test('la validación de producto identifica el campo rechazado', () => {
+    const datos = {
+        nom_producto: 'Alimento',
+        desc_producto: '',
+        stock: 5,
+        stock_critico: 1,
+        precio_unitario: 1000,
+        cod_marca: 1,
+        categorias: [1]
+    }
+
+    assert.throws(
+        () => validarProductoAdmin({ ...datos, stock: -1 }),
+        /Revisa el campo stock del producto/
+    )
+    assert.throws(
+        () => validarProductoAdmin({ ...datos, categorias: [] }),
+        /Revisa la selección de categorías del producto/
+    )
 })
 
 test('la carga de imágenes rechaza formatos no permitidos y contenido falsificado', async () => {

@@ -1,15 +1,11 @@
 import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
 import { esErrorPrisma } from '../../utils/erroresPrisma'
 import { descartarImagenCatalogo, guardarImagenCatalogo, type ImagenCatalogo } from '../../utils/imagenCatalogo'
-import { esquemaProductoAdmin, validarBody } from '../../utils/validacionesAdmin'
+import { validarProductoAdmin } from '../../utils/validacionesAdmin'
 
 export default defineEventHandler(async (event) => {
     await requireEmpleadoSession(event)
-    const datos = validarBody(
-        esquemaProductoAdmin,
-        await readBody(event),
-        'Revisa los datos del producto y selecciona al menos una categoría.'
-    )
+    const datos = validarProductoAdmin(await readBody(event))
 
     let imagenNueva: ImagenCatalogo | null = null
     try {

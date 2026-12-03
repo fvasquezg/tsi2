@@ -36,6 +36,32 @@ export const esquemaProductoAdmin = z.object({
     archivoBase64: claveImagen
 })
 
+const nombresCamposProducto: Record<string, string> = {
+    nom_producto: 'nombre',
+    desc_producto: 'descripción',
+    stock: 'stock',
+    stock_critico: 'stock crítico',
+    precio_unitario: 'precio unitario',
+    cod_marca: 'marca',
+    categorias: 'categorías',
+    archivoBase64: 'imagen'
+}
+
+export function validarProductoAdmin(body: unknown): z.output<typeof esquemaProductoAdmin> {
+    const resultado = esquemaProductoAdmin.safeParse(body)
+    if (!resultado.success) {
+        const campo = resultado.error.issues[0]?.path[0]
+        const nombreCampo = typeof campo === 'string'
+            ? nombresCamposProducto[campo] ?? 'producto'
+            : 'producto'
+        const mensaje = campo === 'categorias'
+            ? 'Revisa la selección de categorías del producto.'
+            : `Revisa el campo ${nombreCampo} del producto.`
+        throw createError({ statusCode: 400, message: mensaje })
+    }
+    return resultado.data
+}
+
 const camposEmpleado = {
     correo: z.string().trim().email().max(50),
     nombres: z.string().trim().min(1).max(50),
