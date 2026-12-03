@@ -183,7 +183,7 @@ async function guardarDespacho() {
             title="No se pudo cargar el pedido"
             :description="getApiErrorMessage(error, 'Comprueba que el pedido exista e inténtalo nuevamente.')"
         />
-        <div v-else-if="cargando || !pedido" class="rounded-2xl border border-fondo-login bg-white p-10 text-center text-texto/70">
+        <div v-else-if="cargando || !pedido" class="rounded-2xl border border-fondo-login bg-white p-10 text-center text-texto/80">
             Cargando pedido...
         </div>
 
@@ -191,7 +191,7 @@ async function guardarDespacho() {
             <header class="flex flex-col justify-between gap-3 border-b-2 border-fondo-login pb-4 sm:flex-row sm:items-end">
                 <div>
                     <h1 class="text-3xl font-extrabold tracking-tight text-texto sm:text-4xl">PEDIDO #{{ pedido.cod_venta }}</h1>
-                    <p class="mt-2 text-texto/70">Fecha: {{ formatearFecha(pedido.fecha) }}</p>
+                    <p class="mt-2 text-texto/80">Fecha: {{ formatearFecha(pedido.fecha) }}</p>
                 </div>
                 <span class="w-fit rounded-full bg-boton/15 px-3 py-1 text-sm font-bold text-texto-login-admin">
                     {{ nombreEstado(pedido.estado) }}
@@ -201,10 +201,10 @@ async function guardarDespacho() {
             <div class="grid gap-6 lg:grid-cols-2">
                 <section class="space-y-4 rounded-xl border border-fondo-login bg-white p-5">
                     <h2 class="text-xl font-bold text-texto-login-admin">Cliente</h2>
-                    <p class="font-semibold">{{ pedido.cliente.nombres }} {{ pedido.cliente.ap_paterno }} {{ pedido.cliente.ap_materno }}</p>
-                    <p class="text-sm text-texto/70">Cliente #{{ pedido.cliente.id_cliente }}</p>
-                    <p class="text-sm text-texto/70">{{ pedido.cliente.correo }}</p>
-                    <p class="text-sm text-texto/70">Teléfono: {{ pedido.cliente.fono }}</p>
+                    <p class="font-semibold text-texto-login-admin">{{ pedido.cliente.nombres }} {{ pedido.cliente.ap_paterno }} {{ pedido.cliente.ap_materno }}</p>
+                    <p class="text-sm text-texto/80">Cliente #{{ pedido.cliente.id_cliente }}</p>
+                    <p class="text-sm text-texto/80">{{ pedido.cliente.correo }}</p>
+                    <p class="text-sm text-texto/80">Teléfono: {{ pedido.cliente.fono }}</p>
                     <NuxtLink
                         :to="`/gestorClientes/${pedido.cliente.id_cliente}`"
                         class="inline-flex rounded-lg bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover"
@@ -216,10 +216,10 @@ async function guardarDespacho() {
                 <section class="space-y-4 rounded-xl border border-fondo-login bg-white p-5">
                     <h2 class="text-xl font-bold text-texto-login-admin">Estado del pedido</h2>
                     <label class="block space-y-1">
-                        <span class="text-sm font-semibold">Nuevo estado</span>
+                        <span class="text-sm font-semibold text-texto-login-admin">Nuevo estado</span>
                         <select
                             v-model="estadoSeleccionado"
-                            class="w-full rounded-md bg-fondo-general/90 px-3 py-2 text-texto-formulario ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
+                            class="w-full rounded-md bg-fondo-general/90 px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
                         >
                             <option v-for="estado in estados" :key="estado.value" :value="estado.value">
                                 {{ estado.label }}
@@ -247,15 +247,19 @@ async function guardarDespacho() {
                 </div>
                 <template v-if="pedido.tipo_entrega === 1">
                     <form v-if="despachoEditable" class="grid gap-4 md:grid-cols-2" @submit.prevent="guardarDespacho">
-                        <label class="block space-y-1">
-                            <span class="text-sm font-semibold">Dirección de despacho</span>
-                            <UInput v-model="direccion" maxlength="100" />
+                        <label class="flex flex-col gap-1">
+                            <span class="text-sm font-semibold text-texto-login-admin">Dirección de despacho</span>
+                            <UInput
+                                v-model="direccion"
+                                maxlength="100"
+                                :ui="{ base: '!bg-white !text-texto-login-admin placeholder:text-subtexto-login-admin focus-visible:ring-boton' }"
+                            />
                         </label>
                         <label class="block space-y-1">
-                            <span class="text-sm font-semibold">Comuna habilitada hoy</span>
+                            <span class="text-sm font-semibold text-texto-login-admin">Comuna habilitada hoy</span>
                             <select
                                 v-model="comunaSeleccionada"
-                                class="w-full rounded-md bg-fondo-general/90 px-3 py-2 text-texto-formulario ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
+                                class="w-full rounded-md bg-white px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
                             >
                                 <option :value="null" disabled>Selecciona una comuna</option>
                                 <option v-for="comuna in comunasDespachables" :key="comuna.cod_comuna" :value="comuna.cod_comuna">
@@ -275,14 +279,14 @@ async function guardarDespacho() {
                             </UButton>
                         </div>
                     </form>
-                    <p v-else-if="pedido.envio" class="text-sm text-texto/70">
+                    <p v-else-if="pedido.envio" class="text-sm text-texto/80">
                         {{ pedido.envio.direccion_venta }}, {{ pedido.envio.comuna.nom_comuna }}
                         · Envío {{ formatearPrecio(pedido.envio.costo_envio) }}
                         · Los pedidos entregados o devueltos no se pueden editar.
                     </p>
-                    <p v-else class="text-sm text-texto/70">Este pedido no tiene datos de despacho registrados.</p>
+                    <p v-else class="text-sm text-texto/80">Este pedido no tiene datos de despacho registrados.</p>
                 </template>
-                <p v-else class="text-sm text-texto/70">El cliente retirará este pedido en la tienda.</p>
+                <p v-else class="text-sm text-texto/80">El cliente retirará este pedido en la tienda.</p>
             </section>
 
             <section class="space-y-4 rounded-xl border border-fondo-login bg-white p-5">
@@ -290,13 +294,13 @@ async function guardarDespacho() {
                 <div class="divide-y divide-fondo-login">
                     <article v-for="(detalle, indice) in pedido.detalles" :key="`${detalle.producto.nom_producto}-${indice}`" class="flex flex-wrap justify-between gap-2 py-3">
                         <div>
-                            <p class="font-semibold">{{ detalle.producto.nom_producto }}</p>
-                            <p class="text-sm text-texto/70">{{ detalle.cantidad }} × {{ formatearPrecio(detalle.precio_unitario) }}</p>
+                            <p class="font-semibold text-texto-login-admin">{{ detalle.producto.nom_producto }}</p>
+                            <p class="text-sm text-texto/80">{{ detalle.cantidad }} × {{ formatearPrecio(detalle.precio_unitario) }}</p>
                         </div>
-                        <p class="font-semibold">{{ formatearPrecio(detalle.subtotal) }}</p>
+                        <p class="font-semibold text-texto-login-admin">{{ formatearPrecio(detalle.subtotal) }}</p>
                     </article>
                 </div>
-                <dl class="ml-auto grid max-w-sm grid-cols-2 gap-2 text-sm">
+                <dl class="ml-auto grid max-w-sm grid-cols-2 gap-2 text-sm text-texto">
                     <dt>Neto</dt><dd class="text-right">{{ formatearPrecio(pedido.total_neto) }}</dd>
                     <dt>IVA ({{ pedido.iva }}%)</dt><dd class="text-right">{{ formatearPrecio(Math.round(pedido.total_neto * pedido.iva / 100)) }}</dd>
                     <dt>Envío</dt><dd class="text-right">{{ formatearPrecio(pedido.envio?.costo_envio ?? 0) }}</dd>
