@@ -280,26 +280,25 @@ function abrirConfirmacionCancelacion() {
 
 <template>
     <section class="space-y-6">
-        <NuxtLink to="/gestorPedidos" class="inline-flex items-center gap-2 font-semibold text-texto-login-admin hover:underline">
+        <NuxtLink to="/gestorPedidos"
+            class="inline-flex items-center gap-2 font-semibold text-texto-login-admin hover:underline">
             <UIcon name="i-lucide-arrow-left" />
             Volver a pedidos
         </NuxtLink>
 
-        <UAlert
-            v-if="error"
-            color="error"
-            variant="subtle"
-            title="No se pudo cargar el pedido"
-            :description="getApiErrorMessage(error, 'Comprueba que el pedido exista e inténtalo nuevamente.')"
-        />
-        <div v-else-if="cargando || !pedido" class="rounded-2xl border border-fondo-login bg-white p-10 text-center text-texto/80">
+        <UAlert v-if="error" color="error" variant="subtle" title="No se pudo cargar el pedido"
+            :description="getApiErrorMessage(error, 'Comprueba que el pedido exista e inténtalo nuevamente.')" />
+        <div v-else-if="cargando || !pedido"
+            class="rounded-2xl border border-fondo-login bg-white p-10 text-center text-texto/80">
             Cargando pedido...
         </div>
 
         <template v-else>
-            <header class="flex flex-col justify-between gap-3 border-b-2 border-fondo-login pb-4 sm:flex-row sm:items-end">
+            <header
+                class="flex flex-col justify-between gap-3 border-b-2 border-fondo-login pb-4 sm:flex-row sm:items-end">
                 <div>
-                    <h1 class="text-3xl font-extrabold tracking-tight text-texto sm:text-4xl">PEDIDO #{{ pedido.cod_venta }}</h1>
+                    <h1 class="text-3xl font-extrabold tracking-tight text-texto sm:text-4xl">PEDIDO #{{
+                        pedido.cod_venta }}</h1>
                     <p class="mt-2 text-texto/80">Fecha: {{ formatearFecha(pedido.fecha) }}</p>
                 </div>
                 <span class="w-fit rounded-full bg-boton/15 px-3 py-1 text-sm font-bold text-texto-login-admin">
@@ -311,26 +310,25 @@ function abrirConfirmacionCancelacion() {
                 <section class="space-y-4 rounded-xl border border-fondo-login bg-white p-5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-xl font-bold text-texto-login-admin">Cliente</h2>
-                        <UButton
-                            v-if="!editandoContacto"
-                            type="button"
-                            variant="outline"
-                            class="border-boton text-texto-login-admin"
-                            @click="iniciarEdicionContacto"
-                        >
+                        <UButton v-if="!editandoContacto" type="button" variant="outline"
+                            class="border-boton text-texto-login-admin" @click="iniciarEdicionContacto">
                             Editar contacto
                         </UButton>
                     </div>
-                    <p class="text-sm text-texto/80">Cliente #{{ pedido.cliente.id_cliente }} · {{ pedido.cliente.correo }}</p>
+                    <p class="text-sm text-texto/80">Cliente #{{ pedido.cliente.id_cliente }} · {{ pedido.cliente.correo
+                        }}</p>
                     <form v-if="editandoContacto" class="space-y-3" @submit.prevent="guardarContacto">
-                        <p class="text-xs text-texto/70">Los cambios actualizarán el perfil del cliente y se reflejarán en sus pedidos.</p>
+                        <p class="text-xs text-texto/70">Los cambios actualizarán el perfil del cliente y se reflejarán
+                            en sus pedidos.</p>
                         <label class="block space-y-2">
                             <span class="block text-sm font-semibold text-texto-login-admin">Nombres</span>
-                            <UInput v-model="nombres" class="w-full" maxlength="50" autocomplete="given-name" :ui="uiCampoContacto" />
+                            <UInput v-model="nombres" class="w-full" maxlength="50" autocomplete="given-name"
+                                :ui="uiCampoContacto" />
                         </label>
                         <label class="block space-y-2">
                             <span class="block text-sm font-semibold text-texto-login-admin">Apellido paterno</span>
-                            <UInput v-model="apellidoPaterno" class="w-full" maxlength="30" autocomplete="family-name" :ui="uiCampoContacto" />
+                            <UInput v-model="apellidoPaterno" class="w-full" maxlength="30" autocomplete="family-name"
+                                :ui="uiCampoContacto" />
                         </label>
                         <label class="block space-y-2">
                             <span class="block text-sm font-semibold text-texto-login-admin">Apellido materno</span>
@@ -338,37 +336,28 @@ function abrirConfirmacionCancelacion() {
                         </label>
                         <label class="block space-y-2">
                             <span class="block text-sm font-semibold text-texto-login-admin">Teléfono</span>
-                            <UInput v-model="telefono" class="w-full" maxlength="12" type="tel" autocomplete="tel" :ui="uiCampoContacto" />
+                            <UInput v-model="telefono" class="w-full" maxlength="12" type="tel" autocomplete="tel"
+                                :ui="uiCampoContacto" />
                         </label>
                         <UAlert v-if="errorContacto" color="error" variant="subtle" :description="errorContacto" />
                         <div class="flex flex-wrap gap-2">
-                            <UButton
-                                type="button"
-                                variant="outline"
-                                class="border-boton text-texto-login-admin"
-                                :disabled="guardandoContacto"
-                                @click="cancelarEdicionContacto"
-                            >
+                            <UButton type="button" variant="outline" class="border-boton text-texto-login-admin"
+                                :disabled="guardandoContacto" @click="cancelarEdicionContacto">
                                 Cancelar
                             </UButton>
-                            <UButton
-                                type="submit"
-                                :loading="guardandoContacto"
-                                :disabled="guardandoContacto"
-                                class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover"
-                            >
+                            <UButton type="submit" :loading="guardandoContacto" :disabled="guardandoContacto"
+                                class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover">
                                 Guardar cambios
                             </UButton>
                         </div>
                     </form>
                     <template v-else>
-                        <p class="font-semibold text-texto-login-admin">{{ pedido.cliente.nombres }} {{ pedido.cliente.ap_paterno }} {{ pedido.cliente.ap_materno }}</p>
+                        <p class="font-semibold text-texto-login-admin">{{ pedido.cliente.nombres }} {{
+                            pedido.cliente.ap_paterno }} {{ pedido.cliente.ap_materno }}</p>
                         <p class="text-sm text-texto/80">Teléfono: {{ pedido.cliente.fono }}</p>
                     </template>
-                    <NuxtLink
-                        :to="`/gestorClientes/${pedido.cliente.id_cliente}`"
-                        class="inline-flex rounded-lg bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover"
-                    >
+                    <NuxtLink :to="`/gestorClientes/${pedido.cliente.id_cliente}`"
+                        class="inline-flex rounded-lg bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover">
                         Ver cliente
                     </NuxtLink>
                 </section>
@@ -378,10 +367,8 @@ function abrirConfirmacionCancelacion() {
                     <template v-if="pedido.estado !== 5">
                         <label class="block space-y-1">
                             <span class="text-sm font-semibold text-texto-login-admin">Nuevo estado</span>
-                            <select
-                                v-model="estadoSeleccionado"
-                                class="w-full rounded-md bg-fondo-general/90 px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
-                            >
+                            <select v-model="estadoSeleccionado"
+                                class="w-full rounded-md bg-fondo-general/90 px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton">
                                 <option v-for="estado in estadosEditables" :key="estado.value" :value="estado.value">
                                     {{ estado.label }}
                                 </option>
@@ -389,30 +376,21 @@ function abrirConfirmacionCancelacion() {
                         </label>
                         <UAlert v-if="errorEstado" color="error" variant="subtle" :description="errorEstado" />
                         <div class="flex flex-wrap gap-2">
-                            <UButton
-                                :loading="guardandoEstado"
+                            <UButton :loading="guardandoEstado"
                                 :disabled="guardandoEstado || estadoSeleccionado === pedido.estado"
                                 class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
-                                @click="guardarEstado"
-                            >
+                                @click="guardarEstado">
                                 Guardar estado
                             </UButton>
-                            <UButton
-                                v-if="pedido.estado === 1 || pedido.estado === 2"
+                            <UButton v-if="pedido.estado === 1 || pedido.estado === 2"
                                 class="bg-boton-eliminar font-bold text-white hover:bg-boton-eliminar-hover"
-                                @click="abrirConfirmacionCancelacion"
-                            >
+                                @click="abrirConfirmacionCancelacion">
                                 Cancelar pedido
                             </UButton>
                         </div>
                     </template>
-                    <UAlert
-                        v-else
-                        color="warning"
-                        variant="subtle"
-                        title="Pedido cancelado"
-                        description="El registro se conserva en el historial y el stock se devolvió al inventario."
-                    />
+                    <UAlert v-else color="warning" variant="subtle" title="Pedido cancelado"
+                        description="El registro se conserva en el historial y el stock se devolvió al inventario." />
                 </section>
             </div>
 
@@ -427,32 +405,25 @@ function abrirConfirmacionCancelacion() {
                     <form v-if="despachoEditable" class="grid gap-4 md:grid-cols-2" @submit.prevent="guardarDespacho">
                         <label class="flex flex-col gap-1">
                             <span class="text-sm font-semibold text-texto-login-admin">Dirección de despacho</span>
-                            <UInput
-                                v-model="direccion"
-                                maxlength="100"
-                                :ui="{ base: '!bg-white !text-texto-login-admin placeholder:text-subtexto-login-admin focus-visible:ring-boton' }"
-                            />
+                            <UInput v-model="direccion" maxlength="100"
+                                :ui="{ base: '!bg-white !text-texto-login-admin placeholder:text-subtexto-login-admin focus-visible:ring-boton' }" />
                         </label>
                         <label class="block space-y-1">
                             <span class="text-sm font-semibold text-texto-login-admin">Comuna habilitada hoy</span>
-                            <select
-                                v-model="comunaSeleccionada"
-                                class="w-full rounded-md bg-white px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
-                            >
+                            <select v-model="comunaSeleccionada"
+                                class="w-full rounded-md bg-white px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton">
                                 <option :value="null" disabled>Selecciona una comuna</option>
-                                <option v-for="comuna in comunasDespachables" :key="comuna.cod_comuna" :value="comuna.cod_comuna">
+                                <option v-for="comuna in comunasDespachables" :key="comuna.cod_comuna"
+                                    :value="comuna.cod_comuna">
                                     {{ comuna.nom_comuna }} · {{ formatearPrecio(comuna.costo_envio) }}
                                 </option>
                             </select>
                         </label>
-                        <UAlert v-if="errorDespacho" class="md:col-span-2" color="error" variant="subtle" :description="errorDespacho" />
+                        <UAlert v-if="errorDespacho" class="md:col-span-2" color="error" variant="subtle"
+                            :description="errorDespacho" />
                         <div class="md:col-span-2">
-                            <UButton
-                                type="submit"
-                                :loading="guardandoDespacho"
-                                :disabled="guardandoDespacho"
-                                class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover"
-                            >
+                            <UButton type="submit" :loading="guardandoDespacho" :disabled="guardandoDespacho"
+                                class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover">
                                 Guardar despacho
                             </UButton>
                         </div>
@@ -460,7 +431,6 @@ function abrirConfirmacionCancelacion() {
                     <p v-else-if="pedido.envio" class="text-sm text-texto/80">
                         {{ pedido.envio.direccion_venta }}, {{ pedido.envio.comuna.nom_comuna }}
                         · Envío {{ formatearPrecio(pedido.envio.costo_envio) }}
-                        · Los pedidos entregados, devueltos o cancelados no se pueden editar.
                     </p>
                     <p v-else class="text-sm text-texto/80">Este pedido no tiene datos de despacho registrados.</p>
                 </template>
@@ -470,59 +440,50 @@ function abrirConfirmacionCancelacion() {
             <section class="space-y-4 rounded-xl border border-fondo-login bg-white p-5">
                 <h2 class="text-xl font-bold text-texto-login-admin">Productos</h2>
                 <div class="divide-y divide-fondo-login">
-                    <article v-for="(detalle, indice) in pedido.detalles" :key="`${detalle.producto.nom_producto}-${indice}`" class="flex flex-wrap justify-between gap-2 py-3">
+                    <article v-for="(detalle, indice) in pedido.detalles"
+                        :key="`${detalle.producto.nom_producto}-${indice}`"
+                        class="flex flex-wrap justify-between gap-2 py-3">
                         <div>
                             <p class="font-semibold text-texto-login-admin">{{ detalle.producto.nom_producto }}</p>
-                            <p class="text-sm text-texto/80">{{ detalle.cantidad }} × {{ formatearPrecio(detalle.precio_unitario) }}</p>
+                            <p class="text-sm text-texto/80">{{ detalle.cantidad }} × {{
+                                formatearPrecio(detalle.precio_unitario) }}
+                            </p>
                         </div>
                         <p class="font-semibold text-texto-login-admin">{{ formatearPrecio(detalle.subtotal) }}</p>
                     </article>
                 </div>
                 <dl class="ml-auto grid max-w-sm grid-cols-2 gap-2 text-sm text-texto">
-                    <dt>Productos (IVA incluido)</dt><dd class="text-right">{{ formatearPrecio(subtotalProductos) }}</dd>
-                    <dt>Envío</dt><dd class="text-right">{{ formatearPrecio(pedido.envio?.costo_envio ?? 0) }}</dd>
+                    <dt>Productos (IVA incluido)</dt>
+                    <dd class="text-right">{{ formatearPrecio(subtotalProductos) }}</dd>
+                    <dt>Envío</dt>
+                    <dd class="text-right">{{ formatearPrecio(pedido.envio?.costo_envio ?? 0) }}</dd>
                     <dt v-if="pedido.cupon">
                         Descuento {{ pedido.cupon.codigo }} ({{ pedido.cupon.porcentaje_descuento }}%)
                     </dt>
                     <dd v-if="pedido.cupon" class="text-right">-{{ formatearPrecio(descuentoAplicado) }}</dd>
                     <dt>IVA incluido ({{ pedido.iva }}%, informativo)</dt>
                     <dd class="text-right">{{ formatearPrecio(montoIvaIncluido) }}</dd>
-                    <dt>Método de pago</dt><dd class="text-right">{{ metodosPago[pedido.metodo_pago] ?? 'No especificado' }}</dd>
+                    <dt>Método de pago</dt>
+                    <dd class="text-right">{{ metodosPago[pedido.metodo_pago] ?? 'No especificado' }}</dd>
                     <dt class="border-t border-fondo-login pt-2 font-bold">Total</dt>
-                    <dd class="border-t border-fondo-login pt-2 text-right font-bold">{{ formatearPrecio(pedido.total) }}</dd>
+                    <dd class="border-t border-fondo-login pt-2 text-right font-bold">{{ formatearPrecio(pedido.total)
+                        }}</dd>
                 </dl>
             </section>
         </template>
-        <Popups
-            v-model:open="mostrarConfirmacionCancelar"
-            title="Cancelar pedido"
-            :description="`¿Confirmas la cancelación del pedido #${pedido?.cod_venta ?? ''}? El registro se conservará en la base de datos y las unidades volverán al inventario.`"
-        >
-            <UAlert
-                v-if="errorCancelacion"
-                color="error"
-                variant="subtle"
-                title="No se pudo cancelar"
-                :description="errorCancelacion"
-                class="mb-4"
-            />
+        <Popups v-model:open="mostrarConfirmacionCancelar" title="Cancelar pedido"
+            :description="`¿Confirmas la cancelación del pedido #${pedido?.cod_venta ?? ''}? El registro se conservará en la base de datos y las unidades volverán al inventario.`">
+            <UAlert v-if="errorCancelacion" color="error" variant="subtle" title="No se pudo cancelar"
+                :description="errorCancelacion" class="mb-4" />
             <div class="flex items-center justify-between gap-3">
-                <UButton
-                    type="button"
-                    variant="outline"
-                    class="w-full justify-center border-boton text-texto-login-admin"
-                    :disabled="cancelandoPedido"
-                    @click="mostrarConfirmacionCancelar = false"
-                >
+                <UButton type="button" variant="outline"
+                    class="w-full justify-center border-boton text-texto-login-admin" :disabled="cancelandoPedido"
+                    @click="mostrarConfirmacionCancelar = false">
                     Volver
                 </UButton>
-                <UButton
-                    type="button"
-                    :loading="cancelandoPedido"
-                    :disabled="cancelandoPedido"
+                <UButton type="button" :loading="cancelandoPedido" :disabled="cancelandoPedido"
                     class="w-full justify-center bg-boton-eliminar font-bold text-white hover:bg-boton-eliminar-hover"
-                    @click="cancelarPedido"
-                >
+                    @click="cancelarPedido">
                     Confirmar cancelación
                 </UButton>
             </div>

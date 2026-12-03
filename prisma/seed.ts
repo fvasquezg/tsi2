@@ -19,6 +19,13 @@ const adapter = new PrismaMariaDb({
 
 const prisma = new PrismaClient({ adapter })
 
+function normalizarNombre(nombre: string): string {
+    return nombre
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('es-CL')
+}
+
 async function main() {
     const nombresCategorias = [
         'Perros',
@@ -53,8 +60,8 @@ async function main() {
         where: { nom_marca: { in: nombresMarcas } },
         select: { cod_marca: true, nom_marca: true },
     })
-    const categoriaPorNombre = new Map(categorias.map(c => [c.nom_categoria, c.cod_categoria]))
-    const marcaPorNombre = new Map(marcas.map(m => [m.nom_marca, m.cod_marca]))
+    const categoriaPorNombre = new Map(categorias.map(c => [normalizarNombre(c.nom_categoria), c.cod_categoria]))
+    const marcaPorNombre = new Map(marcas.map(m => [normalizarNombre(m.nom_marca), m.cod_marca]))
 
     const productos = [
         { nom_producto: 'Master Cat Adulto Salmón 3 kg', desc_producto: 'Alimento seco de salmón para gatos adultos.', precio_unitario: 16990, marca: 'Master Cat', categorias: ['Gatos', 'Alimento seco'] },
@@ -80,7 +87,7 @@ async function main() {
     ]
 
     for (const p of productos) {
-        const cod_marca = marcaPorNombre.get(p.marca)
+        const cod_marca = marcaPorNombre.get(normalizarNombre(p.marca))
         if (cod_marca === undefined) {
             throw new Error(`No se encontró la marca ${p.marca}`)
         }
@@ -107,7 +114,7 @@ async function main() {
         })
 
         for (const nom_categoria of p.categorias) {
-            const cod_categoria = categoriaPorNombre.get(nom_categoria)
+            const cod_categoria = categoriaPorNombre.get(normalizarNombre(nom_categoria))
             if (cod_categoria === undefined) {
                 throw new Error(`No se encontró la categoría ${nom_categoria}`)
             }
@@ -198,7 +205,7 @@ async function main() {
         where: { nom_comuna: { in: comunas.map(c => c.nom_comuna) } },
         select: { cod_comuna: true, nom_comuna: true },
     })
-    const comunaPorNombre = new Map(comunasGuardadas.map(c => [c.nom_comuna, c.cod_comuna]))
+    const comunaPorNombre = new Map(comunasGuardadas.map(c => [normalizarNombre(c.nom_comuna), c.cod_comuna]))
     const clientes = [
         { correo: 'cliente.eltabo@petfood.cl', comuna: 'El Tabo', ap_paterno: 'El Tabo' },
         { correo: 'cliente.cartagena@petfood.cl', comuna: 'Cartagena', ap_paterno: 'Cartagena' },
@@ -207,7 +214,7 @@ async function main() {
     ]
 
     for (const cliente of clientes) {
-        const cod_comuna = comunaPorNombre.get(cliente.comuna)
+        const cod_comuna = comunaPorNombre.get(normalizarNombre(cliente.comuna))
         if (cod_comuna === undefined) {
             throw new Error(`No se encontró la comuna ${cliente.comuna}`)
         }
