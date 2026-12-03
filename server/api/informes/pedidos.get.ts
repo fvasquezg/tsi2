@@ -1,9 +1,17 @@
 import { requireAdminSession } from '../../utils/requireAdminSession'
-import { obtenerInformePedidos, validarRangoInforme } from '../../utils/informes'
+import {
+    INFORME_POR_PAGINA,
+    obtenerInformePedidos,
+    validarPaginaInforme,
+    validarRangoInforme
+} from '../../utils/informes'
 
 export default defineEventHandler(async (event) => {
     await requireAdminSession(event)
     const query = getQuery(event)
     const rango = validarRangoInforme(query.fechaDesde, query.fechaHasta)
-    return await obtenerInformePedidos(rango)
+    const pagina = validarPaginaInforme(query.pagina)
+    return await obtenerInformePedidos(rango, {
+        paginacion: { pagina, porPagina: INFORME_POR_PAGINA }
+    })
 })

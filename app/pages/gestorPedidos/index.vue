@@ -39,6 +39,12 @@ const busqueda = ref('')
 const estadoSeleccionado = ref<number | null>(null)
 const fechaDesde = ref('')
 const fechaHasta = ref('')
+const errorInforme = ref('')
+const generandoInforme = ref(false)
+const { user } = useUserSession()
+const esAdministrador = computed(() =>
+    user.value?.tipo_usuario === 'empleado' && user.value.tipo_cuenta === 1
+)
 const parametrosPedidos = computed(() => ({
     pagina: paginaActual.value,
     busqueda: busqueda.value.trim() || undefined,
@@ -96,6 +102,39 @@ function limpiarFiltros() {
     fechaHasta.value = ''
     paginaActual.value = 1
 }
+
+async function generarInforme() {
+    errorInforme.value = ''
+    if (fechaDesde.value && fechaHasta.value && fechaDesde.value > fechaHasta.value) {
+        errorInforme.value = 'La fecha de inicio no puede ser posterior a la fecha de término.'
+        return
+    }
+
+    generandoInforme.value = true
+    try {
+        const archivo = await $fetch<Blob>('/api/informes/pedidos/pdf', {
+            query: {
+                busqueda: busqueda.value.trim() || undefined,
+                estado: estadoSeleccionado.value ?? undefined,
+                fechaDesde: fechaDesde.value || undefined,
+                fechaHasta: fechaHasta.value || undefined
+            },
+            responseType: 'blob'
+        })
+        const url = URL.createObjectURL(archivo)
+        const enlace = document.createElement('a')
+        enlace.href = url
+        enlace.download = 'informe-pedidos.pdf'
+        document.body.appendChild(enlace)
+        enlace.click()
+        enlace.remove()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (error: unknown) {
+        errorInforme.value = getApiErrorMessage(error, 'No se pudo generar el informe. Intenta nuevamente.')
+    } finally {
+        generandoInforme.value = false
+    }
+}
 </script>
 
 <template>
@@ -130,6 +169,23 @@ function limpiarFiltros() {
                 <input v-model="fechaHasta" type="date" class="min-w-0 flex-1 rounded-md bg-fondo-general/90 px-2 py-2 ring-1 ring-fondo-login">
             </label>
         </div>
+
+        <div v-if="esAdministrador" class="flex justify-end">
+            <UButton
+                :disabled="generandoInforme"
+                class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
+                @click="generarInforme"
+            >
+                {{ generandoInforme ? 'Generando informe...' : 'Generar informe PDF' }}
+            </UButton>
+        </div>
+        <UAlert
+            v-if="errorInforme"
+            color="error"
+            variant="subtle"
+            title="No se pudo generar el informe"
+            :description="errorInforme"
+        />
 
         <UAlert
             v-if="error"

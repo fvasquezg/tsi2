@@ -1,10 +1,36 @@
 import { prisma } from './prisma'
+import type { Prisma } from '../../generated/prisma/client'
 
 type RangoInforme = {
     fechaDesde?: Date
     fechaHasta?: Date
     textoDesde?: string
     textoHasta?: string
+}
+
+type PaginacionInforme = {
+    pagina: number
+    porPagina: number
+}
+
+type OpcionesInformePedidos = {
+    paginacion?: PaginacionInforme
+    where?: Prisma.VentaWhereInput
+}
+
+export const INFORME_POR_PAGINA = 20
+
+export function validarPaginaInforme(valor: unknown): number {
+    const paginaTexto = valor ?? '1'
+    if (typeof paginaTexto !== 'string' || !/^\d+$/.test(paginaTexto)) {
+        throw createError({ statusCode: 400, message: 'El número de página no es válido.' })
+    }
+
+    const pagina = Number(paginaTexto)
+    if (!Number.isSafeInteger(pagina) || pagina < 1) {
+        throw createError({ statusCode: 400, message: 'El número de página no es válido.' })
+    }
+    return pagina
 }
 
 export function validarRangoInforme(fechaDesde: unknown, fechaHasta: unknown): RangoInforme {
@@ -86,10 +112,37 @@ function fechaTexto(fecha: Date): string {
     return fecha.toISOString().slice(0, 10)
 }
 
-export async function obtenerInformeVentas(rango: RangoInforme) {
+export async function obtenerInformeVentas(rango: RangoInforme, paginacion?: PaginacionInforme) {
+    const where = filtroFecha(rango)
+    const [
+        cantidadPedidos,
+        pedidosDevueltos,
+        sumaTotal,
+        sumaNoDevuelto
+    ] = await Promise.all([
+        prisma.venta.count({ where }),
+        prisma.venta.count({ where: { ...where, estado: 4 } }),
+        prisma.venta.aggregate({ where, _sum: { total: true } }),
+        prisma.venta.aggregate({
+            where: { ...where, estado: { not: 4 } },
+            _sum: { total: true }
+        })
+    ])
+    const totalPaginas = paginacion
+        ? Math.ceil(cantidadPedidos / paginacion.porPagina)
+        : undefined
+    const pagina = paginacion
+        ? Math.min(paginacion.pagina, Math.max(totalPaginas ?? 0, 1))
+        : undefined
     const ventas = await prisma.venta.findMany({
-        where: filtroFecha(rango),
+        where,
         orderBy: [{ fecha: 'desc' }, { cod_venta: 'desc' }],
+        ...(paginacion && pagina !== undefined
+            ? {
+                skip: (pagina - 1) * paginacion.porPagina,
+                take: paginacion.porPagina
+            }
+            : {}),
         select: {
             cod_venta: true,
             fecha: true,
@@ -106,22 +159,6 @@ export async function obtenerInformeVentas(rango: RangoInforme) {
         }
     })
 
-    const resumen = ventas.reduce((total, venta) => {
-        total.montoTotal += venta.total
-        if (venta.estado === 4) {
-            total.pedidosDevueltos++
-        } else {
-            total.montoNoDevuelto += venta.total
-        }
-        return total
-    }, {
-        cantidadPedidos: 0,
-        pedidosDevueltos: 0,
-        montoTotal: 0,
-        montoNoDevuelto: 0
-    })
-    resumen.cantidadPedidos = ventas.length
-
     return {
         ventas: ventas.map(venta => ({
             ...venta,
@@ -134,14 +171,42 @@ export async function obtenerInformeVentas(rango: RangoInforme) {
             estadoTexto: estadoVentaTexto(venta.estado),
             metodoPagoTexto: metodoPagoTexto(venta.metodo_pago)
         })),
-        resumen
+        resumen: {
+            cantidadPedidos,
+            pedidosDevueltos,
+            montoTotal: sumaTotal._sum.total ?? 0,
+            montoNoDevuelto: sumaNoDevuelto._sum.total ?? 0
+        },
+        ...(paginacion
+            ? {
+                total: cantidadPedidos,
+                pagina,
+                porPagina: paginacion.porPagina,
+                totalPaginas
+            }
+            : {})
     }
 }
 
-export async function obtenerInformePedidos(rango: RangoInforme) {
+export async function obtenerInformePedidos(rango: RangoInforme, opciones?: OpcionesInformePedidos) {
+    const paginacion = opciones?.paginacion
+    const where = opciones?.where ?? filtroFecha(rango)
+    const total = paginacion ? await prisma.venta.count({ where }) : undefined
+    const totalPaginas = paginacion
+        ? Math.ceil((total ?? 0) / paginacion.porPagina)
+        : undefined
+    const pagina = paginacion
+        ? Math.min(paginacion.pagina, Math.max(totalPaginas ?? 0, 1))
+        : undefined
     const pedidos = await prisma.venta.findMany({
-        where: filtroFecha(rango),
+        where,
         orderBy: [{ fecha: 'desc' }, { cod_venta: 'desc' }],
+        ...(paginacion && pagina !== undefined
+            ? {
+                skip: (pagina - 1) * paginacion.porPagina,
+                take: paginacion.porPagina
+            }
+            : {}),
         select: {
             cod_venta: true,
             fecha: true,
@@ -180,13 +245,41 @@ export async function obtenerInformePedidos(rango: RangoInforme) {
             direccionDespacho: pedido.envio
                 ? `${pedido.envio.direccion_venta}, ${pedido.envio.comuna.nom_comuna}`
                 : 'Retiro en tienda'
-        }))
+        })),
+        ...(paginacion
+            ? {
+                total: total ?? 0,
+                pagina,
+                porPagina: paginacion.porPagina,
+                totalPaginas
+            }
+            : {})
     }
 }
 
-export async function obtenerInformeStock() {
+export async function obtenerInformeStock(paginacion?: PaginacionInforme) {
+    const productosParaResumen = await prisma.producto.findMany({
+        select: {
+            stock: true,
+            stock_critico: true,
+            activo: true
+        }
+    })
+    const totalProductos = productosParaResumen.length
+    const totalPaginas = paginacion
+        ? Math.ceil(totalProductos / paginacion.porPagina)
+        : undefined
+    const pagina = paginacion
+        ? Math.min(paginacion.pagina, Math.max(totalPaginas ?? 0, 1))
+        : undefined
     const productos = await prisma.producto.findMany({
         orderBy: [{ activo: 'desc' }, { nom_producto: 'asc' }],
+        ...(paginacion && pagina !== undefined
+            ? {
+                skip: (pagina - 1) * paginacion.porPagina,
+                take: paginacion.porPagina
+            }
+            : {}),
         select: {
             cod_producto: true,
             nom_producto: true,
@@ -220,11 +313,19 @@ export async function obtenerInformeStock() {
     return {
         productos: resultado,
         resumen: {
-            totalProductos: resultado.length,
-            sinStock: resultado.filter(producto => producto.stock <= 0).length,
-            bajoStock: resultado.filter(producto => producto.stock > 0 && producto.stock <= producto.stock_critico).length,
-            disponibles: resultado.filter(producto => producto.stock > producto.stock_critico).length,
-            inactivos: resultado.filter(producto => !producto.activo).length
-        }
+            totalProductos,
+            sinStock: productosParaResumen.filter(producto => producto.stock <= 0).length,
+            bajoStock: productosParaResumen.filter(producto => producto.stock > 0 && producto.stock <= producto.stock_critico).length,
+            disponibles: productosParaResumen.filter(producto => producto.stock > producto.stock_critico).length,
+            inactivos: productosParaResumen.filter(producto => !producto.activo).length
+        },
+        ...(paginacion
+            ? {
+                total: totalProductos,
+                pagina,
+                porPagina: paginacion.porPagina,
+                totalPaginas
+            }
+            : {})
     }
 }

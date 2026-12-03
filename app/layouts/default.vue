@@ -54,7 +54,6 @@ const opcionesInformes = computed(() => {
 
     return [
         { label: 'Informe de ventas', to: '/informes/ventas' },
-        { label: 'Informe de pedidos', to: '/informes/pedidos' },
         { label: 'Informe de stock', to: '/informes/stock' }
     ]
 })

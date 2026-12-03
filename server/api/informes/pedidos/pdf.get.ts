@@ -3,18 +3,31 @@ import { generarPdfInforme, enviarPdfInforme } from '../../../utils/informePdf'
 import {
     formatoMonedaInforme,
     obtenerInformePedidos,
-    textoPeriodoInforme,
-    validarRangoInforme
+    estadoVentaTexto,
+    textoPeriodoInforme
 } from '../../../utils/informes'
+import { validarFiltrosPedidos } from '../../../utils/filtrosPedidos'
 
 export default defineEventHandler(async (event) => {
     await requireAdminSession(event)
     const query = getQuery(event)
-    const rango = validarRangoInforme(query.fechaDesde, query.fechaHasta)
-    const informe = await obtenerInformePedidos(rango)
+    const filtros = validarFiltrosPedidos(query)
+    const rango = {
+        fechaDesde: filtros.fechaDesde,
+        fechaHasta: filtros.fechaHasta,
+        textoDesde: filtros.textoDesde,
+        textoHasta: filtros.textoHasta
+    }
+    const informe = await obtenerInformePedidos(rango, { where: filtros.where })
+    const periodo = [
+        textoPeriodoInforme(rango),
+        filtros.estado !== null ? `Estado: ${estadoVentaTexto(filtros.estado)}` : undefined,
+        filtros.busqueda.trim() ? `Búsqueda: ${filtros.busqueda.trim()}` : undefined
+    ].filter(Boolean).join(' · ')
+
     const pdf = await generarPdfInforme({
         titulo: 'Informe de pedidos',
-        periodo: textoPeriodoInforme(rango),
+        periodo,
         resumen: [`Pedidos encontrados: ${informe.pedidos.length}`],
         columnas: [
             { nombre: 'N.º', peso: 7 },

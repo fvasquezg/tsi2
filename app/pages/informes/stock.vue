@@ -23,13 +23,25 @@ type InformeStock = {
         disponibles: number
         inactivos: number
     }
+    total: number
+    pagina: number
+    porPagina: number
+    totalPaginas: number
 }
 
+const paginaActual = ref(1)
+const parametros = computed(() => ({ pagina: paginaActual.value }))
 const {
     data: informe,
     pending: cargando,
     error
-} = await useFetch<InformeStock>('/api/informes/stock')
+} = await useFetch<InformeStock>('/api/informes/stock', { query: parametros })
+
+watch(() => informe.value?.pagina, (pagina) => {
+    if (pagina && pagina !== paginaActual.value) {
+        paginaActual.value = pagina
+    }
+})
 
 function descargarPdf() {
     const enlace = document.createElement('a')
@@ -101,7 +113,7 @@ function descargarPdf() {
                             <th class="px-4 py-3">Catálogo</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-fondo-login">
+                    <tbody class="divide-y divide-fondo-login text-black">
                         <tr v-for="producto in informe.productos" :key="producto.cod_producto">
                             <td class="px-4 py-3">{{ producto.cod_producto }}</td>
                             <td class="px-4 py-3 font-semibold">{{ producto.nom_producto }}</td>
@@ -113,12 +125,36 @@ function descargarPdf() {
                             <td class="px-4 py-3">{{ producto.activo ? 'Activo' : 'Inactivo' }}</td>
                         </tr>
                         <tr v-if="informe.productos.length === 0">
-                            <td colspan="8" class="px-4 py-8 text-center text-texto/70">
+                            <td colspan="8" class="px-4 py-8 text-center text-black">
                                 No hay productos registrados.
                             </td>
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <div v-if="informe.total > 0" class="flex flex-col items-center justify-between gap-3 sm:flex-row">
+                <p class="text-sm text-texto/70">
+                    Mostrando {{ (paginaActual - 1) * informe.porPagina + 1 }}–{{ Math.min(paginaActual * informe.porPagina, informe.total) }}
+                    de {{ informe.total }} productos
+                </p>
+                <div class="flex items-center gap-3">
+                    <UButton
+                        :disabled="paginaActual <= 1 || cargando"
+                        class="bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
+                        @click="paginaActual--"
+                    >
+                        Anterior
+                    </UButton>
+                    <span class="text-sm text-texto">Página {{ paginaActual }} de {{ informe.totalPaginas }}</span>
+                    <UButton
+                        :disabled="paginaActual >= informe.totalPaginas || cargando"
+                        class="bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
+                        @click="paginaActual++"
+                    >
+                        Siguiente
+                    </UButton>
+                </div>
             </div>
         </template>
     </section>

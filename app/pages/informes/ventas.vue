@@ -22,6 +22,10 @@ type InformeVentas = {
         montoTotal: number
         montoNoDevuelto: number
     }
+    total: number
+    pagina: number
+    porPagina: number
+    totalPaginas: number
 }
 
 function fechaHoyChile(): string {
@@ -38,7 +42,9 @@ function fechaHoyChile(): string {
 const hastaInicial = fechaHoyChile()
 const fechaDesde = ref(`${hastaInicial.slice(0, 7)}-01`)
 const fechaHasta = ref(hastaInicial)
+const paginaActual = ref(1)
 const parametros = computed(() => ({
+    pagina: paginaActual.value,
     fechaDesde: fechaDesde.value || undefined,
     fechaHasta: fechaHasta.value || undefined
 }))
@@ -48,6 +54,16 @@ const {
     error
 } = await useFetch<InformeVentas>('/api/informes/ventas', { query: parametros })
 const errorPdf = ref('')
+
+watch([fechaDesde, fechaHasta], () => {
+    paginaActual.value = 1
+})
+
+watch(() => informe.value?.pagina, (pagina) => {
+    if (pagina && pagina !== paginaActual.value) {
+        paginaActual.value = pagina
+    }
+})
 
 function formatoPrecio(valor: number): string {
     return new Intl.NumberFormat('es-CL', {
@@ -145,7 +161,7 @@ function descargarPdf() {
                             <th class="px-4 py-3 text-right">Total</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-fondo-login">
+                    <tbody class="divide-y divide-fondo-login text-black">
                         <tr v-for="venta in informe.ventas" :key="venta.cod_venta">
                             <td class="px-4 py-3 font-semibold">#{{ venta.cod_venta }}</td>
                             <td class="px-4 py-3">{{ venta.fecha }}</td>
@@ -155,12 +171,36 @@ function descargarPdf() {
                             <td class="px-4 py-3 text-right">{{ formatoPrecio(venta.total) }}</td>
                         </tr>
                         <tr v-if="informe.ventas.length === 0">
-                            <td colspan="6" class="px-4 py-8 text-center text-texto/70">
+                            <td colspan="6" class="px-4 py-8 text-center text-black">
                                 No hay ventas en el período seleccionado.
                             </td>
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <div v-if="informe.total > 0" class="flex flex-col items-center justify-between gap-3 sm:flex-row">
+                <p class="text-sm text-texto/70">
+                    Mostrando {{ (paginaActual - 1) * informe.porPagina + 1 }}–{{ Math.min(paginaActual * informe.porPagina, informe.total) }}
+                    de {{ informe.total }} ventas
+                </p>
+                <div class="flex items-center gap-3">
+                    <UButton
+                        :disabled="paginaActual <= 1 || cargando"
+                        class="bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
+                        @click="paginaActual--"
+                    >
+                        Anterior
+                    </UButton>
+                    <span class="text-sm text-texto">Página {{ paginaActual }} de {{ informe.totalPaginas }}</span>
+                    <UButton
+                        :disabled="paginaActual >= informe.totalPaginas || cargando"
+                        class="bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
+                        @click="paginaActual++"
+                    >
+                        Siguiente
+                    </UButton>
+                </div>
             </div>
         </template>
     </section>
