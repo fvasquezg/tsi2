@@ -37,8 +37,8 @@ export default defineEventHandler(async (event) => {
         if (pedido.tipo_entrega !== 1) {
             throw createError({ statusCode: 409, message: 'Este pedido es para retiro y no tiene despacho.' })
         }
-        if (pedido.estado === 3 || pedido.estado === 4) {
-            throw createError({ statusCode: 409, message: 'No se pueden cambiar los datos de despacho de un pedido entregado o devuelto.' })
+        if (pedido.estado === 3 || pedido.estado === 4 || pedido.estado === 5) {
+            throw createError({ statusCode: 409, message: 'No se pueden cambiar los datos de despacho de un pedido entregado, devuelto o cancelado.' })
         }
 
         const comuna = await tx.comunasHabilitadas.findUnique({

@@ -53,7 +53,8 @@ const estados: Record<number, string> = {
     1: 'Preparando',
     2: 'En reparto',
     3: 'Entregado',
-    4: 'Devuelto'
+    4: 'Devuelto',
+    5: 'Cancelado'
 }
 const metodosPago: Record<number, string> = {
     1: 'Débito',

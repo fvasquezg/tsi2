@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+import { cancelarPedidoTx } from '../../../utils/cancelarPedidoTx'
 
 const esquemaEstado = z.object({
-    estado: z.number().int().min(1).max(4)
+    estado: z.number().int().min(1).max(5)
 })
 
 export default defineEventHandler(async (event) => {
-    await requireEmpleadoSession(event)
+    const idEmpleado = await requireEmpleadoSession(event)
     const codVenta = Number(getRouterParam(event, 'cod_venta'))
 
     if (!Number.isSafeInteger(codVenta) || codVenta < 1) {
@@ -18,17 +19,31 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 400, message: 'Selecciona un estado válido para el pedido.' })
     }
 
-    try {
-        const pedido = await prisma.venta.update({
+    const pedido = await prisma.$transaction(async (tx) => {
+        if (resultado.data.estado === 5) {
+            return cancelarPedidoTx(tx, codVenta, idEmpleado)
+        }
+
+        const existente = await tx.venta.findUnique({
             where: { cod_venta: codVenta },
-            data: { estado: resultado.data.estado },
-            select: { cod_venta: true, estado: true }
+            select: { estado: true }
         })
-        return { ok: true, pedido }
-    } catch (error: unknown) {
-        if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2025') {
+        if (!existente) {
             throw createError({ statusCode: 404, message: 'No se encontró el pedido.' })
         }
-        throw error
-    }
+        if (existente.estado === 5) {
+            throw createError({ statusCode: 409, message: 'Un pedido cancelado no se puede reactivar.' })
+        }
+
+        const actualizacion = await tx.venta.updateMany({
+            where: { cod_venta: codVenta, estado: existente.estado },
+            data: { estado: resultado.data.estado }
+        })
+        if (!actualizacion.count) {
+            throw createError({ statusCode: 409, message: 'El estado del pedido cambió. Actualiza e intenta nuevamente.' })
+        }
+
+        return { cod_venta: codVenta, estado: resultado.data.estado }
+    })
+    return { ok: true, pedido }
 })

@@ -61,7 +61,8 @@ function estadoCompra(estado: number): string {
         1: 'Preparando',
         2: 'En reparto',
         3: 'Entregado',
-        4: 'Devuelto'
+        4: 'Devuelto',
+        5: 'Cancelado'
     } as Record<number, string>)[estado] ?? 'Estado desconocido'
 }
 

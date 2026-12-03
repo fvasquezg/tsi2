@@ -33,7 +33,7 @@ export function validarFiltrosPedidos(query: QueryFiltrosPedidos) {
     const estado = estadoRaw === undefined || estadoRaw === '' ? null : Number(estadoRaw)
     if (
         (estadoRaw !== undefined && estadoRaw !== '' && typeof estadoRaw !== 'string')
-        || (estado !== null && (!Number.isSafeInteger(estado) || estado < 1 || estado > 4))
+        || (estado !== null && (!Number.isSafeInteger(estado) || estado < 1 || estado > 5))
     ) {
         throw createError({ statusCode: 400, message: 'El estado seleccionado no es válido.' })
     }
@@ -46,7 +46,7 @@ export function validarFiltrosPedidos(query: QueryFiltrosPedidos) {
 
     const terminos = busqueda.trim().split(/\s+/).filter(Boolean)
     const where: Prisma.VentaWhereInput = {
-        ...(estado !== null ? { estado } : {}),
+        ...(estado !== null ? { estado } : { estado: { not: 5 } }),
         ...(desde.fecha || hasta.fecha
             ? {
                 fecha: {

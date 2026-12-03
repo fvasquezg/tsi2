@@ -64,8 +64,10 @@ const estados = [
     { value: 1, label: 'Preparando' },
     { value: 2, label: 'En reparto' },
     { value: 3, label: 'Entregado' },
-    { value: 4, label: 'Devuelto' }
+    { value: 4, label: 'Devuelto' },
+    { value: 5, label: 'Cancelado' }
 ]
+const estadosEditables = estados.filter(estado => estado.value !== 5)
 const metodosPago: Record<number, string> = {
     1: 'Débito',
     2: 'Crédito',
@@ -75,16 +77,30 @@ const metodosPago: Record<number, string> = {
 const estadoSeleccionado = ref<number | null>(null)
 const direccion = ref('')
 const comunaSeleccionada = ref<number | null>(null)
+const nombres = ref('')
+const apellidoPaterno = ref('')
+const apellidoMaterno = ref('')
+const telefono = ref('')
+const editandoContacto = ref(false)
 const guardandoEstado = ref(false)
 const guardandoDespacho = ref(false)
+const guardandoContacto = ref(false)
+const cancelandoPedido = ref(false)
+const mostrarConfirmacionCancelar = ref(false)
 const errorEstado = ref('')
 const errorDespacho = ref('')
+const errorContacto = ref('')
+const errorCancelacion = ref('')
 
 watch(pedido, (valor) => {
     if (!valor) return
     estadoSeleccionado.value = valor.estado
     direccion.value = valor.envio?.direccion_venta ?? ''
     comunaSeleccionada.value = valor.envio?.cod_comuna ?? null
+    nombres.value = valor.cliente.nombres
+    apellidoPaterno.value = valor.cliente.ap_paterno
+    apellidoMaterno.value = valor.cliente.ap_materno
+    telefono.value = valor.cliente.fono
 }, { immediate: true })
 
 const comunasDespachables = computed(() =>
@@ -93,7 +109,10 @@ const comunasDespachables = computed(() =>
     )
 )
 const despachoEditable = computed(() =>
-    pedido.value?.tipo_entrega === 1 && pedido.value.estado !== 3 && pedido.value.estado !== 4
+    pedido.value?.tipo_entrega === 1
+    && pedido.value.estado !== 3
+    && pedido.value.estado !== 4
+    && pedido.value.estado !== 5
 )
 const subtotalProductos = computed(() =>
     pedido.value?.detalles.reduce((total, detalle) => total + detalle.subtotal, 0) ?? 0
@@ -108,6 +127,12 @@ const montoIvaIncluido = computed(() =>
 const esquemaDespacho = z.object({
     direccion_venta: z.string().trim().min(1, 'Ingresa una dirección.').max(100, 'La dirección no puede superar 100 caracteres.'),
     cod_comuna: z.number({ message: 'Selecciona una comuna.' }).int().positive('Selecciona una comuna.')
+})
+const esquemaContacto = z.object({
+    nombres: z.string().trim().min(1, 'Ingresa los nombres.').max(50, 'Los nombres no pueden superar 50 caracteres.'),
+    ap_paterno: z.string().trim().min(1, 'Ingresa el apellido paterno.').max(30, 'El apellido paterno no puede superar 30 caracteres.'),
+    ap_materno: z.string().trim().min(1, 'Ingresa el apellido materno.').max(30, 'El apellido materno no puede superar 30 caracteres.'),
+    fono: z.string().trim().min(1, 'Ingresa un teléfono.').max(12, 'El teléfono no puede superar 12 caracteres.')
 })
 
 function formatearPrecio(valor: number): string {
@@ -172,6 +197,82 @@ async function guardarDespacho() {
         guardandoDespacho.value = false
     }
 }
+
+function iniciarEdicionContacto() {
+    if (!pedido.value) return
+    nombres.value = pedido.value.cliente.nombres
+    apellidoPaterno.value = pedido.value.cliente.ap_paterno
+    apellidoMaterno.value = pedido.value.cliente.ap_materno
+    telefono.value = pedido.value.cliente.fono
+    errorContacto.value = ''
+    editandoContacto.value = true
+}
+
+function cancelarEdicionContacto() {
+    if (!pedido.value) return
+    nombres.value = pedido.value.cliente.nombres
+    apellidoPaterno.value = pedido.value.cliente.ap_paterno
+    apellidoMaterno.value = pedido.value.cliente.ap_materno
+    telefono.value = pedido.value.cliente.fono
+    errorContacto.value = ''
+    editandoContacto.value = false
+}
+
+async function guardarContacto() {
+    if (!pedido.value) return
+    errorContacto.value = ''
+    const validacion = esquemaContacto.safeParse({
+        nombres: nombres.value,
+        ap_paterno: apellidoPaterno.value,
+        ap_materno: apellidoMaterno.value,
+        fono: telefono.value
+    })
+    if (!validacion.success) {
+        errorContacto.value = validacion.error.issues[0]?.message ?? 'Revisa los datos del cliente.'
+        return
+    }
+
+    guardandoContacto.value = true
+    try {
+        const respuesta = await $fetch<{
+            cliente: Pick<PedidoDetalle['cliente'], 'id_cliente' | 'nombres' | 'ap_paterno' | 'ap_materno' | 'fono'>
+        }>(`/api/pedidos/${pedido.value.cod_venta}/cliente`, {
+            method: 'PUT',
+            body: validacion.data
+        })
+        pedido.value.cliente = { ...pedido.value.cliente, ...respuesta.cliente }
+        editandoContacto.value = false
+        toast.add({ color: 'success', title: 'Datos del cliente actualizados.' })
+    } catch (error: unknown) {
+        errorContacto.value = getApiErrorMessage(error, 'No se pudieron actualizar los datos del cliente.')
+    } finally {
+        guardandoContacto.value = false
+    }
+}
+
+async function cancelarPedido() {
+    if (!pedido.value) return
+    errorCancelacion.value = ''
+    cancelandoPedido.value = true
+    try {
+        await $fetch(`/api/pedidos/${pedido.value.cod_venta}/estado`, {
+            method: 'PATCH',
+            body: { estado: 5 }
+        })
+        mostrarConfirmacionCancelar.value = false
+        await refresh()
+        toast.add({ color: 'success', title: 'Pedido cancelado; el stock fue devuelto.' })
+    } catch (error: unknown) {
+        errorCancelacion.value = getApiErrorMessage(error, 'No se pudo cancelar el pedido.')
+    } finally {
+        cancelandoPedido.value = false
+    }
+
+    function abrirConfirmacionCancelacion() {
+        errorCancelacion.value = ''
+        mostrarConfirmacionCancelar.value = true
+    }
+}
 </script>
 
 <template>
@@ -205,11 +306,62 @@ async function guardarDespacho() {
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <section class="space-y-4 rounded-xl border border-fondo-login bg-white p-5">
-                    <h2 class="text-xl font-bold text-texto-login-admin">Cliente</h2>
-                    <p class="font-semibold text-texto-login-admin">{{ pedido.cliente.nombres }} {{ pedido.cliente.ap_paterno }} {{ pedido.cliente.ap_materno }}</p>
-                    <p class="text-sm text-texto/80">Cliente #{{ pedido.cliente.id_cliente }}</p>
-                    <p class="text-sm text-texto/80">{{ pedido.cliente.correo }}</p>
-                    <p class="text-sm text-texto/80">Teléfono: {{ pedido.cliente.fono }}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-xl font-bold text-texto-login-admin">Cliente</h2>
+                        <UButton
+                            v-if="!editandoContacto"
+                            type="button"
+                            variant="outline"
+                            class="border-boton text-texto-login-admin"
+                            @click="iniciarEdicionContacto"
+                        >
+                            Editar contacto
+                        </UButton>
+                    </div>
+                    <p class="text-sm text-texto/80">Cliente #{{ pedido.cliente.id_cliente }} · {{ pedido.cliente.correo }}</p>
+                    <form v-if="editandoContacto" class="space-y-3" @submit.prevent="guardarContacto">
+                        <p class="text-xs text-texto/70">Los cambios actualizarán el perfil del cliente y se reflejarán en sus pedidos.</p>
+                        <label class="block space-y-1">
+                            <span class="text-sm font-semibold text-texto-login-admin">Nombres</span>
+                            <UInput v-model="nombres" maxlength="50" autocomplete="given-name" />
+                        </label>
+                        <label class="block space-y-1">
+                            <span class="text-sm font-semibold text-texto-login-admin">Apellido paterno</span>
+                            <UInput v-model="apellidoPaterno" maxlength="30" autocomplete="family-name" />
+                        </label>
+                        <label class="block space-y-1">
+                            <span class="text-sm font-semibold text-texto-login-admin">Apellido materno</span>
+                            <UInput v-model="apellidoMaterno" maxlength="30" />
+                        </label>
+                        <label class="block space-y-1">
+                            <span class="text-sm font-semibold text-texto-login-admin">Teléfono</span>
+                            <UInput v-model="telefono" maxlength="12" type="tel" autocomplete="tel" />
+                        </label>
+                        <UAlert v-if="errorContacto" color="error" variant="subtle" :description="errorContacto" />
+                        <div class="flex flex-wrap gap-2">
+                            <UButton
+                                type="button"
+                                variant="outline"
+                                class="border-boton text-texto-login-admin"
+                                :disabled="guardandoContacto"
+                                @click="cancelarEdicionContacto"
+                            >
+                                Cancelar
+                            </UButton>
+                            <UButton
+                                type="submit"
+                                :loading="guardandoContacto"
+                                :disabled="guardandoContacto"
+                                class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover"
+                            >
+                                Guardar cambios
+                            </UButton>
+                        </div>
+                    </form>
+                    <template v-else>
+                        <p class="font-semibold text-texto-login-admin">{{ pedido.cliente.nombres }} {{ pedido.cliente.ap_paterno }} {{ pedido.cliente.ap_materno }}</p>
+                        <p class="text-sm text-texto/80">Teléfono: {{ pedido.cliente.fono }}</p>
+                    </template>
                     <NuxtLink
                         :to="`/gestorClientes/${pedido.cliente.id_cliente}`"
                         class="inline-flex rounded-lg bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover"
@@ -220,26 +372,44 @@ async function guardarDespacho() {
 
                 <section class="space-y-4 rounded-xl border border-fondo-login bg-white p-5">
                     <h2 class="text-xl font-bold text-texto-login-admin">Estado del pedido</h2>
-                    <label class="block space-y-1">
-                        <span class="text-sm font-semibold text-texto-login-admin">Nuevo estado</span>
-                        <select
-                            v-model="estadoSeleccionado"
-                            class="w-full rounded-md bg-fondo-general/90 px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
-                        >
-                            <option v-for="estado in estados" :key="estado.value" :value="estado.value">
-                                {{ estado.label }}
-                            </option>
-                        </select>
-                    </label>
-                    <UAlert v-if="errorEstado" color="error" variant="subtle" :description="errorEstado" />
-                    <UButton
-                        :loading="guardandoEstado"
-                        :disabled="guardandoEstado || estadoSeleccionado === pedido.estado"
-                        class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
-                        @click="guardarEstado"
-                    >
-                        Guardar estado
-                    </UButton>
+                    <template v-if="pedido.estado !== 5">
+                        <label class="block space-y-1">
+                            <span class="text-sm font-semibold text-texto-login-admin">Nuevo estado</span>
+                            <select
+                                v-model="estadoSeleccionado"
+                                class="w-full rounded-md bg-fondo-general/90 px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
+                            >
+                                <option v-for="estado in estadosEditables" :key="estado.value" :value="estado.value">
+                                    {{ estado.label }}
+                                </option>
+                            </select>
+                        </label>
+                        <UAlert v-if="errorEstado" color="error" variant="subtle" :description="errorEstado" />
+                        <div class="flex flex-wrap gap-2">
+                            <UButton
+                                :loading="guardandoEstado"
+                                :disabled="guardandoEstado || estadoSeleccionado === pedido.estado"
+                                class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
+                                @click="guardarEstado"
+                            >
+                                Guardar estado
+                            </UButton>
+                            <UButton
+                                v-if="pedido.estado === 1 || pedido.estado === 2"
+                                class="bg-boton-eliminar font-bold text-white hover:bg-boton-eliminar-hover"
+                                @click="abrirConfirmacionCancelacion"
+                            >
+                                Cancelar pedido
+                            </UButton>
+                        </div>
+                    </template>
+                    <UAlert
+                        v-else
+                        color="warning"
+                        variant="subtle"
+                        title="Pedido cancelado"
+                        description="El registro se conserva en el historial y el stock se devolvió al inventario."
+                    />
                 </section>
             </div>
 
@@ -287,7 +457,7 @@ async function guardarDespacho() {
                     <p v-else-if="pedido.envio" class="text-sm text-texto/80">
                         {{ pedido.envio.direccion_venta }}, {{ pedido.envio.comuna.nom_comuna }}
                         · Envío {{ formatearPrecio(pedido.envio.costo_envio) }}
-                        · Los pedidos entregados o devueltos no se pueden editar.
+                        · Los pedidos entregados, devueltos o cancelados no se pueden editar.
                     </p>
                     <p v-else class="text-sm text-texto/80">Este pedido no tiene datos de despacho registrados.</p>
                 </template>
@@ -320,5 +490,39 @@ async function guardarDespacho() {
                 </dl>
             </section>
         </template>
+        <Popups
+            v-model:open="mostrarConfirmacionCancelar"
+            title="Cancelar pedido"
+            :description="`¿Confirmas la cancelación del pedido #${pedido?.cod_venta ?? ''}? El registro se conservará en la base de datos y las unidades volverán al inventario.`"
+        >
+            <UAlert
+                v-if="errorCancelacion"
+                color="error"
+                variant="subtle"
+                title="No se pudo cancelar"
+                :description="errorCancelacion"
+                class="mb-4"
+            />
+            <div class="flex items-center justify-between gap-3">
+                <UButton
+                    type="button"
+                    variant="outline"
+                    class="w-full justify-center border-boton text-texto-login-admin"
+                    :disabled="cancelandoPedido"
+                    @click="mostrarConfirmacionCancelar = false"
+                >
+                    Volver
+                </UButton>
+                <UButton
+                    type="button"
+                    :loading="cancelandoPedido"
+                    :disabled="cancelandoPedido"
+                    class="w-full justify-center bg-boton-eliminar font-bold text-white hover:bg-boton-eliminar-hover"
+                    @click="cancelarPedido"
+                >
+                    Confirmar cancelación
+                </UButton>
+            </div>
+        </Popups>
     </section>
 </template>

@@ -6,7 +6,7 @@ definePageMeta({
     middleware: ['cliente']
 })
 
-type EstadoCompra = 1 | 2 | 3 | 4
+type EstadoCompra = 1 | 2 | 3 | 4 | 5
 
 type CompraDetalle = {
     cod_venta: number
@@ -77,7 +77,8 @@ function estadoCompra(estado: number): string {
         1: 'Preparando',
         2: 'En reparto',
         3: 'Entregado',
-        4: 'Devuelto'
+        4: 'Devuelto',
+        5: 'Cancelado'
     } as Record<number, string>)[estado] ?? 'Estado desconocido'
 }
 
@@ -152,7 +153,10 @@ function metodoPagoTexto(metodo: number): string {
                     </div>
                 </div>
 
-                <div v-if="compra.estado === 4" class="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+                <div v-if="compra.estado === 5" class="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+                    Este pedido fue cancelado. El registro se conserva en tu historial.
+                </div>
+                <div v-else-if="compra.estado === 4" class="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
                     Este pedido figura como devuelto. Contacta a la tienda si necesitas más información.
                 </div>
                 <ol v-else class="mt-5 grid gap-4 sm:grid-cols-3">

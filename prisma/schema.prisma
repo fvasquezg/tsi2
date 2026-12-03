@@ -123,7 +123,7 @@ model Venta {
   total_neto   Int
   iva          Int      @db.TinyInt
   total        Int
-  estado       Int      @db.TinyInt // 1 Preparando, 2 En reparto, 3 Entregado, 4 Devuelto
+  estado       Int      @db.TinyInt // 1 Preparando, 2 En reparto, 3 Entregado, 4 Devuelto, 5 Cancelado
   cod_cupon    Int?     @db.SmallInt
   metodo_pago  Int      @db.TinyInt // 1 Débito, 2 Crédito, 3 Transferencia, 4 Efectivo
   tipo_entrega Int      @db.TinyInt // 1 A domicilio, 2 Retiro en tienda

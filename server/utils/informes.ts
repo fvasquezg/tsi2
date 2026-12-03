@@ -87,7 +87,8 @@ export function estadoVentaTexto(estado: number): string {
         1: 'Preparando',
         2: 'En reparto',
         3: 'Entregado',
-        4: 'Devuelto'
+        4: 'Devuelto',
+        5: 'Cancelado'
     } as Record<number, string>)[estado] ?? 'Desconocido'
 }
 
@@ -113,7 +114,7 @@ function fechaTexto(fecha: Date): string {
 }
 
 export async function obtenerInformeVentas(rango: RangoInforme, paginacion?: PaginacionInforme) {
-    const where = filtroFecha(rango)
+    const where = { ...filtroFecha(rango), estado: { not: 5 } }
     const [
         cantidadPedidos,
         pedidosDevueltos,
@@ -124,7 +125,7 @@ export async function obtenerInformeVentas(rango: RangoInforme, paginacion?: Pag
         prisma.venta.count({ where: { ...where, estado: 4 } }),
         prisma.venta.aggregate({ where, _sum: { total: true } }),
         prisma.venta.aggregate({
-            where: { ...where, estado: { not: 4 } },
+            where: { ...where, estado: { notIn: [4, 5] } },
             _sum: { total: true }
         })
     ])
