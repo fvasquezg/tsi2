@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { esComunaPermitida } from '#shared/utils/coberturaComunas'
 
 const esquemaCliente = z.object({
     correo: z.string().trim().email('El correo no es válido').max(50).transform((correo) => correo.toLowerCase()),
@@ -33,10 +34,13 @@ export default defineEventHandler(async (event) => {
 
         const comuna = await prisma.comunasHabilitadas.findUnique({
             where: { cod_comuna: resultado.data.cod_comuna },
-            select: { activa: true }
+            select: { activa: true, nom_comuna: true }
         })
         if (!comuna?.activa) {
             throw createError({ statusCode: 400, message: 'Debe seleccionar una comuna habilitada' })
+        }
+        if (!esComunaPermitida(comuna.nom_comuna)) {
+            throw createError({ statusCode: 400, message: 'La comuna seleccionada no pertenece a la cobertura habilitada' })
         }
 
         try {

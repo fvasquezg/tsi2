@@ -2,6 +2,7 @@
 import type { TableColumn } from '@nuxt/ui'
 import type { Comuna } from '~/types/comuna'
 import { z } from 'zod'
+import { COMUNAS_COBERTURA, esComunaPermitida, esSantoDomingo } from '#shared/utils/coberturaComunas'
 
 definePageMeta({
     middleware: ['empleado']
@@ -16,6 +17,9 @@ const validarComuna = z.object({
     todosLosDias: z.boolean(),
     dia_desde: z.number().int().min(1).max(7),
     dia_hasta: z.number().int().min(1).max(7)
+}).refine(datos => esComunaPermitida(datos.nom_comuna), {
+    message: 'Solo se permiten El Tabo, Cartagena, San Antonio y Santo Domingo.',
+    path: ['nom_comuna']
 })
 
 const { data: comunas, pending: cargandoComunas, error: errorComunas, refresh } = await useFetch<Comuna[]>('/api/comunas')
@@ -46,6 +50,8 @@ const diasSemana = [
     { value: 7, label: 'Domingo' }
 ]
 
+const comunasCobertura = COMUNAS_COBERTURA.map(nombre => ({ label: nombre, value: nombre }))
+
 const mostrarFormularioComuna = ref(false)
 const comunaEditando = ref<Comuna | null>(null)
 const guardandoComuna = ref(false)
@@ -56,6 +62,16 @@ const formularioComuna = reactive({
     todosLosDias: true,
     dia_desde: 1,
     dia_hasta: 7
+})
+
+watch(() => formularioComuna.nom_comuna, (nombre) => {
+    if (esSantoDomingo(nombre)) {
+        formularioComuna.todosLosDias = false
+        formularioComuna.dia_desde = 2
+        formularioComuna.dia_hasta = 4
+    } else {
+        formularioComuna.todosLosDias = true
+    }
 })
 
 function reiniciarFormulario() {
@@ -315,8 +331,9 @@ const tableMeta = createTableMeta<Comuna>()
             <UForm class="space-y-4" :state="formularioComuna" :schema="validarComuna" @submit.prevent="guardarComuna">
                 <UFormField label="Nombre de la comuna" name="nom_comuna" required
                     :ui="{ label: colorTextoFormulario }">
-                    <UInput v-model="formularioComuna.nom_comuna" class="w-full" placeholder="Ej: Cartagena"
-                        :ui="{ base: colorFondoCamposFormulario }" />
+                    <USelectMenu v-model="formularioComuna.nom_comuna" :items="comunasCobertura" value-key="value"
+                        label-key="label" placeholder="Seleccione una comuna" class="w-full"
+                        :ui="estiloSelector" />
                 </UFormField>
 
                 <UFormField label="Costo de envío (CLP)" name="costo_envio" required

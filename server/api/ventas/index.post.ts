@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { requireClienteSession } from '../../utils/requireClienteSession'
 import { fechaActualChile } from '#shared/utils/fechaChile'
+import { esComunaPermitida, puedeDespacharComuna } from '#shared/utils/coberturaComunas'
 
 const esquemaCompra = z.object({
     tipo_entrega: z.union([z.literal(1), z.literal(2)]),
@@ -30,7 +31,10 @@ export default defineEventHandler(async (event) => {
                     select: {
                         cod_comuna: true,
                         costo_envio: true,
-                        activa: true
+                        activa: true,
+                        nom_comuna: true,
+                        dia_desde: true,
+                        dia_hasta: true
                     }
                 }
             }
@@ -87,10 +91,24 @@ export default defineEventHandler(async (event) => {
 
         let costoEnvio = 0
         if (tipo_entrega === 1) {
+            if (!esComunaPermitida(cliente.comuna.nom_comuna)) {
+                throw createError({ statusCode: 409, message: 'Tu comuna no pertenece a la cobertura habilitada.' })
+            }
             if (!cliente.comuna.activa) {
                 throw createError({
                     statusCode: 409,
                     message: 'Tu comuna no está habilitada para despacho. Actualiza los datos de tu cuenta o selecciona retiro.'
+                })
+            }
+            if (!puedeDespacharComuna(
+                cliente.comuna.nom_comuna,
+                undefined,
+                cliente.comuna.dia_desde,
+                cliente.comuna.dia_hasta
+            )) {
+                throw createError({
+                    statusCode: 409,
+                    message: 'Santo Domingo solo permite despacho los días martes, miércoles y jueves.'
                 })
             }
             costoEnvio = cliente.comuna.costo_envio

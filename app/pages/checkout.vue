@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
 import type { Comuna } from '~/types/comuna'
+import { puedeDespacharComuna } from '#shared/utils/coberturaComunas'
 
 definePageMeta({
     middleware: ['cliente']
@@ -55,7 +56,20 @@ const compraRegistrada = ref<CompraRegistrada | null>(null)
 const comunaCliente = computed(() =>
     (comunas.value ?? []).find(comuna => comuna.cod_comuna === perfil.value?.cod_comuna)
 )
-const despachoDisponible = computed(() => Boolean(comunaCliente.value?.activa))
+const mensajeDespachoNoDisponible = computed(() =>
+    comunaCliente.value && comunaCliente.value.nom_comuna === 'Santo Domingo'
+        ? 'Santo Domingo solo permite despacho los días martes, miércoles y jueves.'
+        : 'La comuna asociada a tu cuenta no está habilitada para despacho.'
+)
+const despachoDisponible = computed(() =>
+    Boolean(comunaCliente.value?.activa)
+    && Boolean(comunaCliente.value && puedeDespacharComuna(
+        comunaCliente.value.nom_comuna,
+        undefined,
+        comunaCliente.value.dia_desde,
+        comunaCliente.value.dia_hasta
+    ))
+)
 const costoEnvio = computed(() =>
     tipoEntrega.value === 1 && despachoDisponible.value ? comunaCliente.value?.costo_envio ?? 0 : 0
 )
@@ -231,7 +245,7 @@ async function confirmarCompra() {
                         color="warning"
                         variant="subtle"
                         title="Despacho no disponible"
-                        description="La comuna asociada a tu cuenta no está habilitada para despacho. Puedes elegir retiro o revisar tus datos."
+                        :description="mensajeDespachoNoDisponible + ' Puedes elegir retiro o revisar tus datos.'"
                     />
 
                     <div v-if="tipoEntrega === 1 && despachoDisponible && perfil" class="mt-5 rounded-lg bg-fondo-card p-4">
