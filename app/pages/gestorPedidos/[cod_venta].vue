@@ -91,6 +91,9 @@ const errorEstado = ref('')
 const errorDespacho = ref('')
 const errorContacto = ref('')
 const errorCancelacion = ref('')
+const uiCampoContacto = {
+    base: 'bg-fondo-general px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus-visible:ring-boton'
+}
 
 watch(pedido, (valor) => {
     if (!valor) return
@@ -321,21 +324,21 @@ async function cancelarPedido() {
                     <p class="text-sm text-texto/80">Cliente #{{ pedido.cliente.id_cliente }} · {{ pedido.cliente.correo }}</p>
                     <form v-if="editandoContacto" class="space-y-3" @submit.prevent="guardarContacto">
                         <p class="text-xs text-texto/70">Los cambios actualizarán el perfil del cliente y se reflejarán en sus pedidos.</p>
-                        <label class="block space-y-1">
-                            <span class="text-sm font-semibold text-texto-login-admin">Nombres</span>
-                            <UInput v-model="nombres" maxlength="50" autocomplete="given-name" />
+                        <label class="block space-y-2">
+                            <span class="block text-sm font-semibold text-texto-login-admin">Nombres</span>
+                            <UInput v-model="nombres" class="w-full" maxlength="50" autocomplete="given-name" :ui="uiCampoContacto" />
                         </label>
-                        <label class="block space-y-1">
-                            <span class="text-sm font-semibold text-texto-login-admin">Apellido paterno</span>
-                            <UInput v-model="apellidoPaterno" maxlength="30" autocomplete="family-name" />
+                        <label class="block space-y-2">
+                            <span class="block text-sm font-semibold text-texto-login-admin">Apellido paterno</span>
+                            <UInput v-model="apellidoPaterno" class="w-full" maxlength="30" autocomplete="family-name" :ui="uiCampoContacto" />
                         </label>
-                        <label class="block space-y-1">
-                            <span class="text-sm font-semibold text-texto-login-admin">Apellido materno</span>
-                            <UInput v-model="apellidoMaterno" maxlength="30" />
+                        <label class="block space-y-2">
+                            <span class="block text-sm font-semibold text-texto-login-admin">Apellido materno</span>
+                            <UInput v-model="apellidoMaterno" class="w-full" maxlength="30" :ui="uiCampoContacto" />
                         </label>
-                        <label class="block space-y-1">
-                            <span class="text-sm font-semibold text-texto-login-admin">Teléfono</span>
-                            <UInput v-model="telefono" maxlength="12" type="tel" autocomplete="tel" />
+                        <label class="block space-y-2">
+                            <span class="block text-sm font-semibold text-texto-login-admin">Teléfono</span>
+                            <UInput v-model="telefono" class="w-full" maxlength="12" type="tel" autocomplete="tel" :ui="uiCampoContacto" />
                         </label>
                         <UAlert v-if="errorContacto" color="error" variant="subtle" :description="errorContacto" />
                         <div class="flex flex-wrap gap-2">
