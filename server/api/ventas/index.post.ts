@@ -7,7 +7,24 @@ import { generarBoletaPdf } from '../../utils/boletaPdf'
 const esquemaCompra = z.object({
     tipo_entrega: z.union([z.literal(1), z.literal(2)]),
     metodo_pago: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-    codigo_cupon: z.string().trim().min(1).max(20).optional()
+    codigo_cupon: z.string().trim().min(1).max(20).optional(),
+    direccion_venta: z.string().trim().min(1).max(100).optional(),
+    cod_comuna: z.number().int().positive().optional()
+}).superRefine((datos, contexto) => {
+    if (datos.tipo_entrega === 1 && !datos.direccion_venta) {
+        contexto.addIssue({
+            code: 'custom',
+            path: ['direccion_venta'],
+            message: 'Debes ingresar la dirección de entrega.'
+        })
+    }
+    if (datos.tipo_entrega === 1 && !datos.cod_comuna) {
+        contexto.addIssue({
+            code: 'custom',
+            path: ['cod_comuna'],
+            message: 'Debes seleccionar una comuna para el despacho.'
+        })
+    }
 })
 
 const TASA_IVA = 19
@@ -19,25 +36,13 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 400, message: 'Revisa el tipo de entrega y el medio de pago.' })
     }
 
-    const { tipo_entrega, metodo_pago, codigo_cupon } = resultado.data
+    const { tipo_entrega, metodo_pago, codigo_cupon, direccion_venta, cod_comuna } = resultado.data
 
     const compra = await prisma.$transaction(async (tx) => {
         const cliente = await tx.cliente.findUnique({
             where: { id_cliente: idCliente },
             select: {
-                activa: true,
-                direccion: true,
-                cod_comuna: true,
-                comuna: {
-                    select: {
-                        cod_comuna: true,
-                        costo_envio: true,
-                        activa: true,
-                        nom_comuna: true,
-                        dia_desde: true,
-                        dia_hasta: true
-                    }
-                }
+                activa: true
             }
         })
 
@@ -91,28 +96,46 @@ export default defineEventHandler(async (event) => {
         }
 
         let costoEnvio = 0
+        let datosDespacho: { direccion_venta: string; cod_comuna: number } | null = null
         if (tipo_entrega === 1) {
-            if (!esComunaPermitida(cliente.comuna.nom_comuna)) {
-                throw createError({ statusCode: 409, message: 'Tu comuna no pertenece a la cobertura habilitada.' })
+            if (!direccion_venta || !cod_comuna) {
+                throw createError({ statusCode: 400, message: 'Ingresa una dirección y selecciona una comuna para el despacho.' })
             }
-            if (!cliente.comuna.activa) {
+
+            const comuna = await tx.comunasHabilitadas.findUnique({
+                where: { cod_comuna },
+                select: {
+                    cod_comuna: true,
+                    costo_envio: true,
+                    activa: true,
+                    nom_comuna: true,
+                    dia_desde: true,
+                    dia_hasta: true
+                }
+            })
+
+            if (!comuna || !comuna.activa || !esComunaPermitida(comuna.nom_comuna)) {
                 throw createError({
                     statusCode: 409,
-                    message: 'Tu comuna no está habilitada para despacho. Actualiza los datos de tu cuenta o selecciona retiro.'
+                    message: 'La comuna seleccionada no está habilitada para despacho.'
                 })
             }
             if (!puedeDespacharComuna(
-                cliente.comuna.nom_comuna,
+                comuna.nom_comuna,
                 undefined,
-                cliente.comuna.dia_desde,
-                cliente.comuna.dia_hasta
+                comuna.dia_desde,
+                comuna.dia_hasta
             )) {
                 throw createError({
                     statusCode: 409,
                     message: 'Santo Domingo solo permite despacho los días martes, miércoles y jueves.'
                 })
             }
-            costoEnvio = cliente.comuna.costo_envio
+            datosDespacho = {
+                direccion_venta,
+                cod_comuna: comuna.cod_comuna
+            }
+            costoEnvio = comuna.costo_envio
         }
 
         const descuento = cupon ? Math.round(subtotal * cupon.porcentaje_descuento / 100) : 0
@@ -148,13 +171,13 @@ export default defineEventHandler(async (event) => {
                 metodo_pago,
                 tipo_entrega,
                 ...(cupon ? { cupon: { connect: { cod_cupon: cupon.cod_cupon } } } : {}),
-                ...(tipo_entrega === 1
+                ...(datosDespacho
                     ? {
                         envio: {
                             create: {
-                                direccion_venta: cliente.direccion,
+                                direccion_venta: datosDespacho.direccion_venta,
                                 costo_envio: costoEnvio,
-                                comuna: { connect: { cod_comuna: cliente.cod_comuna } }
+                                comuna: { connect: { cod_comuna: datosDespacho.cod_comuna } }
                             }
                         }
                     }

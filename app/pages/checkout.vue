@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
 import type { Comuna } from '~/types/comuna'
-import { puedeDespacharComuna } from '#shared/utils/coberturaComunas'
+import { esSantoDomingo, puedeDespacharComuna } from '#shared/utils/coberturaComunas'
 
 definePageMeta({
     middleware: ['cliente']
@@ -46,6 +46,8 @@ const toast = useToast()
 
 const tipoEntrega = ref<1 | 2>(1)
 const metodoPago = ref<number>(1)
+const direccionDespacho = ref('')
+const codComunaDespacho = ref<number | null>(null)
 const codigoCupon = ref('')
 const cuponAplicado = ref<CuponAplicado | null>(null)
 const aplicandoCupon = ref(false)
@@ -54,25 +56,27 @@ const confirmandoCompra = ref(false)
 const errorCompra = ref('')
 const compraRegistrada = ref<CompraRegistrada | null>(null)
 
-const comunaCliente = computed(() =>
-    (comunas.value ?? []).find(comuna => comuna.cod_comuna === perfil.value?.cod_comuna)
+const comunasDisponibles = computed(() =>
+    (comunas.value ?? []).filter(comuna => comuna.activa)
+)
+const comunaSeleccionada = computed(() =>
+    comunasDisponibles.value.find(comuna => comuna.cod_comuna === codComunaDespacho.value)
 )
 const mensajeDespachoNoDisponible = computed(() =>
-    comunaCliente.value && comunaCliente.value.nom_comuna === 'Santo Domingo'
+    comunaSeleccionada.value && esSantoDomingo(comunaSeleccionada.value.nom_comuna)
         ? 'Santo Domingo solo permite despacho los días martes, miércoles y jueves.'
-        : 'La comuna asociada a tu cuenta no está habilitada para despacho.'
+        : 'Selecciona una comuna con despacho habilitado.'
 )
 const despachoDisponible = computed(() =>
-    Boolean(comunaCliente.value?.activa)
-    && Boolean(comunaCliente.value && puedeDespacharComuna(
-        comunaCliente.value.nom_comuna,
+    Boolean(comunaSeleccionada.value && puedeDespacharComuna(
+        comunaSeleccionada.value.nom_comuna,
         undefined,
-        comunaCliente.value.dia_desde,
-        comunaCliente.value.dia_hasta
+        comunaSeleccionada.value.dia_desde,
+        comunaSeleccionada.value.dia_hasta
     ))
 )
 const costoEnvio = computed(() =>
-    tipoEntrega.value === 1 && despachoDisponible.value ? comunaCliente.value?.costo_envio ?? 0 : 0
+    tipoEntrega.value === 1 && despachoDisponible.value ? comunaSeleccionada.value?.costo_envio ?? 0 : 0
 )
 const descuento = computed(() => cuponAplicado.value
     ? Math.round(subtotal.value * cuponAplicado.value.porcentaje_descuento / 100)
@@ -86,8 +90,22 @@ const puedeConfirmar = computed(() =>
     && items.value.length > 0
     && stockDisponible.value
     && Boolean(perfil.value)
-    && (tipoEntrega.value === 2 || despachoDisponible.value)
+    && (tipoEntrega.value === 2 || (
+        despachoDisponible.value
+        && Boolean(direccionDespacho.value.trim())
+        && direccionDespacho.value.trim().length <= 100
+    ))
 )
+
+watch([perfil, comunas], ([datos, lista]) => {
+    if (!datos || !lista || codComunaDespacho.value !== null) return
+
+    direccionDespacho.value = datos.direccion
+    const comunaDelPerfil = lista.find(comuna =>
+        comuna.cod_comuna === datos.cod_comuna && comuna.activa
+    )
+    codComunaDespacho.value = comunaDelPerfil?.cod_comuna ?? null
+}, { immediate: true })
 
 const metodosPago = [
     { label: 'Débito', value: 1 },
@@ -148,6 +166,12 @@ async function confirmarCompra() {
             body: {
                 tipo_entrega: tipoEntrega.value,
                 metodo_pago: metodoPago.value,
+                ...(tipoEntrega.value === 1
+                    ? {
+                        direccion_venta: direccionDespacho.value.trim(),
+                        cod_comuna: codComunaDespacho.value
+                    }
+                    : {}),
                 ...(cuponAplicado.value ? { codigo_cupon: cuponAplicado.value.codigo } : {})
             }
         })
@@ -241,14 +265,14 @@ async function confirmarCompra() {
                         <button
                             type="button"
                             :aria-pressed="tipoEntrega === 1"
-                            :disabled="!despachoDisponible"
+                            :disabled="comunasDisponibles.length === 0"
                             class="rounded-lg border px-4 py-3 text-left font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                             :class="tipoEntrega === 1 ? 'border-boton bg-boton/10 text-texto-login-admin' : 'border-fondo-login text-texto hover:bg-fondo-card'"
                             @click="tipoEntrega = 1"
                         >
                             Despacho
                             <span class="mt-1 block text-sm font-normal text-texto/70">
-                                {{ despachoDisponible ? 'A la dirección de tu cuenta' : 'No disponible para tu comuna' }}
+                                {{ comunasDisponibles.length ? 'A la dirección que indiques' : 'No hay comunas habilitadas' }}
                             </span>
                         </button>
                         <button
@@ -263,32 +287,60 @@ async function confirmarCompra() {
                         </button>
                     </div>
 
-                    <UAlert
-                        v-if="tipoEntrega === 1 && !despachoDisponible"
-                        class="mt-4"
-                        color="warning"
-                        variant="subtle"
-                        title="Despacho no disponible"
-                        :description="mensajeDespachoNoDisponible + ' Puedes elegir retiro o revisar tus datos.'"
-                    />
-
-                    <div v-if="tipoEntrega === 1 && despachoDisponible && perfil" class="mt-5 rounded-lg bg-fondo-card p-4">
-                        <div class="flex flex-col gap-4 sm:flex-row sm:justify-between">
-                            <div>
-                                <h3 class="font-semibold text-texto-login-admin">Dirección de entrega</h3>
-                                <p class="mt-1 text-sm text-texto/80">{{ perfil.direccion }}, {{ perfil.comuna }}</p>
-                            </div>
-                            <div>
-                                <h3 class="font-semibold text-texto-login-admin">Quién recibe</h3>
-                                <p class="mt-1 text-sm text-texto/80">
-                                    {{ perfil.nombres }} {{ perfil.ap_paterno }} {{ perfil.ap_materno }}
-                                </p>
-                                <p class="text-sm text-texto/80">{{ perfil.fono }}</p>
-                            </div>
+                    <div v-if="tipoEntrega === 1 && perfil" class="mt-5 space-y-4 rounded-lg bg-fondo-card p-4">
+                        <div>
+                            <label for="direccion-despacho" class="mb-2 block text-sm font-semibold text-texto-login-admin">
+                                Dirección de entrega
+                            </label>
+                            <UInput
+                                id="direccion-despacho"
+                                v-model="direccionDespacho"
+                                maxlength="100"
+                                autocomplete="street-address"
+                                placeholder="Ingresa la dirección del pedido"
+                                class="w-full"
+                                :ui="{ base: 'bg-white text-texto-login-admin' }"
+                            />
                         </div>
-                        <NuxtLink to="/miCuenta" class="mt-3 inline-flex text-sm font-semibold text-texto-login-admin underline">
-                            Revisar o cambiar mis datos
-                        </NuxtLink>
+                        <div>
+                            <label for="comuna-despacho" class="mb-2 block text-sm font-semibold text-texto-login-admin">
+                                Comuna
+                            </label>
+                            <select
+                                id="comuna-despacho"
+                                v-model.number="codComunaDespacho"
+                                class="w-full rounded-md bg-white px-3 py-2 text-texto-login-admin ring-1 ring-fondo-login focus:outline-none focus:ring-2 focus:ring-boton"
+                            >
+                                <option :value="null" disabled>Selecciona una comuna</option>
+                                <option
+                                    v-for="comuna in comunasDisponibles"
+                                    :key="comuna.cod_comuna"
+                                    :value="comuna.cod_comuna"
+                                >
+                                    {{ comuna.nom_comuna }} — {{ formatearPrecio(comuna.costo_envio) }}
+                                </option>
+                            </select>
+                        </div>
+                        <UAlert
+                            v-if="!despachoDisponible"
+                            color="warning"
+                            variant="subtle"
+                            title="Despacho no disponible"
+                            :description="mensajeDespachoNoDisponible"
+                        />
+                        <UAlert
+                            v-else-if="comunaSeleccionada && esSantoDomingo(comunaSeleccionada.nom_comuna)"
+                            color="info"
+                            variant="subtle"
+                            title="Días de despacho"
+                            description="Santo Domingo tiene despacho únicamente martes, miércoles y jueves."
+                        />
+                        <div class="text-sm text-texto/80">
+                            <p>
+                                Recibe: {{ perfil.nombres }} {{ perfil.ap_paterno }} {{ perfil.ap_materno }}
+                                ({{ perfil.fono }})
+                            </p>
+                        </div>
                     </div>
 
                     <div v-else-if="tipoEntrega === 2" class="mt-5 rounded-lg bg-fondo-card p-4">
