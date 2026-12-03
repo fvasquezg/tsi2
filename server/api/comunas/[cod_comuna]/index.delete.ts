@@ -1,4 +1,5 @@
 import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+import { esErrorPrisma } from '../../../utils/erroresPrisma'
 
 export default defineEventHandler(async (event) => {
     await requireEmpleadoSession(event)
@@ -25,17 +26,17 @@ export default defineEventHandler(async (event) => {
         await prisma.comunasHabilitadas.delete({
             where: { cod_comuna }
         })
-    } catch (err: any) {
-        if (err.code === 'P2025') {
+    } catch (error: unknown) {
+        if (esErrorPrisma(error, 'P2025')) {
             throw createError({ statusCode: 404, message: 'La comuna no existe' })
         }
-        if (err.code === 'P2003') {
+        if (esErrorPrisma(error, 'P2003')) {
             throw createError({
                 statusCode: 409,
                 message: 'No se puede eliminar la comuna porque tiene registros asociados. Puede desactivarla en su lugar.'
             })
         }
-        throw err
+        throw error
     }
 
     return { ok: true }

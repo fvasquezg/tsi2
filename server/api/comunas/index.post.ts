@@ -1,4 +1,5 @@
 import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
+import { esErrorPrisma } from '../../utils/erroresPrisma'
 
 function esNumeroEntero(value: unknown): value is number | string {
     return (typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''))
@@ -63,10 +64,10 @@ export default defineEventHandler(async (event) => {
         })
 
         return { ok: true, comuna }
-    } catch (err: any) {
-        if (err.code === 'P2002') {
+    } catch (error: unknown) {
+        if (esErrorPrisma(error, 'P2002')) {
             throw createError({ statusCode: 409, message: 'Ya existe una comuna con ese nombre' })
         }
-        throw err
+        throw error
     }
 })

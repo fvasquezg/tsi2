@@ -1,46 +1,32 @@
 import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+import { esErrorPrisma } from '../../../utils/erroresPrisma'
+import { esquemaCategoriaAdmin, validarBody, validarIdPositivo } from '../../../utils/validacionesAdmin'
 
 export default defineEventHandler(async (event) => {
     await requireEmpleadoSession(event)
-    const cod_categoria = Number(getRouterParam(event, 'cod_categoria'))
-
-    // si no mandaron un código de categoría válido, se devuelve un error
-    if (!cod_categoria) {
-        throw createError({ statusCode: 400, message: 'Código de categoría inválido' })
-    }
-
-    // extraer los datos del formulario de la categoria
-    const { nom_categoria } = await readBody(event)
-
-    const nom_categoriaNormalizado = typeof nom_categoria === 'string' ? nom_categoria.trim() : '';
-
-    // validar que se haya ingresado el nombre
-    if (!nom_categoriaNormalizado) {
-        throw createError({ statusCode: 400, message: 'Debe ingresar el nombre de la categoría' })
-    }
+    const cod_categoria = validarIdPositivo(
+        getRouterParam(event, 'cod_categoria'),
+        'Código de categoría inválido'
+    )
+    const datos = validarBody(
+        esquemaCategoriaAdmin,
+        await readBody(event),
+        'El nombre de la categoría debe tener entre 1 y 30 caracteres.'
+    )
 
     try {
-        // actualizar la categoria en la base de datos
         const categoria = await prisma.categoria.update({
             where: { cod_categoria },
-            data: {
-                nom_categoria: nom_categoriaNormalizado
-            }
+            data: datos
         })
-
-        return {
-            ok: true,
-            categoria
-        }
-    } catch (err: any) {
-        // la categoría que se quiere modificar no existe
-        if (err.code === 'P2025') {
+        return { ok: true, categoria }
+    } catch (error: unknown) {
+        if (esErrorPrisma(error, 'P2025')) {
             throw createError({ statusCode: 404, message: 'La categoría no existe' })
         }
-        // el nombre ya lo tiene otra categoría (nom_categoria es @unique)
-        if (err.code === 'P2002') {
+        if (esErrorPrisma(error, 'P2002')) {
             throw createError({ statusCode: 409, message: 'Ya existe una categoría con ese nombre' })
         }
-        throw err
+        throw error
     }
 })

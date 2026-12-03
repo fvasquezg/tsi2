@@ -4,6 +4,7 @@ function esNumeroEntero(value: unknown): value is number | string {
 }
 
 import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+import { esErrorPrisma } from '../../../utils/erroresPrisma'
 
 export default defineEventHandler(async (event) => {
     await requireEmpleadoSession(event)
@@ -68,13 +69,13 @@ export default defineEventHandler(async (event) => {
         })
 
         return { ok: true, comuna }
-    } catch (err: any) {
-        if (err.code === 'P2025') {
+    } catch (error: unknown) {
+        if (esErrorPrisma(error, 'P2025')) {
             throw createError({ statusCode: 404, message: 'La comuna no existe' })
         }
-        if (err.code === 'P2002') {
+        if (esErrorPrisma(error, 'P2002')) {
             throw createError({ statusCode: 409, message: 'Ya existe una comuna con ese nombre' })
         }
-        throw err
+        throw error
     }
 })

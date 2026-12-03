@@ -1,13 +1,14 @@
 // server/api/marcas/[cod_marca]/index.delete.ts
 import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+import { esErrorPrisma } from '../../../utils/erroresPrisma'
+import { validarIdPositivo } from '../../../utils/validacionesAdmin'
 
 export default defineEventHandler(async (event) => {
     await requireEmpleadoSession(event)
-    const cod_marca = Number(getRouterParam(event, 'cod_marca'))
-
-    if (!cod_marca) {
-        throw createError({ statusCode: 400, message: 'Código de marca inválido' })
-    }
+    const cod_marca = validarIdPositivo(
+        getRouterParam(event, 'cod_marca'),
+        'Código de marca inválido'
+    )
 
     // revisar cuántos productos tienen esta marca antes de borrarla
     const productosAsociados = await prisma.producto.count({
@@ -27,15 +28,12 @@ export default defineEventHandler(async (event) => {
         await prisma.marca.delete({
             where: { cod_marca }
         })
-    } catch (err: any) {
-        // la marca no existe
-        if (err.code === 'P2025') {
+    } catch (error: unknown) {
+        if (esErrorPrisma(error, 'P2025')) {
             throw createError({ statusCode: 404, message: 'La marca no existe' })
         }
-        throw err
+        throw error
     }
 
-    return {
-        ok: true
-    }
+    return { ok: true }
 })

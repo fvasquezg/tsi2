@@ -1,21 +1,20 @@
 // server/api/empleados/[id_empleado]/index.delete.ts
 import { requireAdminSession } from '../../../utils/requireAdminSession'
+import { esErrorPrisma } from '../../../utils/erroresPrisma'
+import { validarIdPositivo } from '../../../utils/validacionesAdmin'
 
 export default defineEventHandler(async (event) => {
     await requireAdminSession(event)
-    const { user } = await requireUserSession(event)        
-    const id_empleado = Number(getRouterParam(event, 'id_empleado'))
+    const { user } = await requireUserSession(event)
+    const id_empleado = validarIdPositivo(
+        getRouterParam(event, 'id_empleado'),
+        'Código de empleado inválido'
+    )
 
-    if (!id_empleado) {
-        throw createError({ statusCode: 400, message: 'Código de empleado inválido' })
-    }
-
-    // Esto es para que no deje a el admin desactivarse a si mismo        
     if (id_empleado === user.id_empleado) {
         throw createError({ statusCode: 400, message: 'No puede borrar su propia cuenta' })
     }
 
-    // revisar si el empleado tiene ajustes de stock registrados antes de borrarlo
     const ajustesAsociados = await prisma.ajusteStock.count({
         where: { id_empleado }
     })
@@ -33,14 +32,12 @@ export default defineEventHandler(async (event) => {
         await prisma.empleado.delete({
             where: { id_empleado }
         })
-    } catch (err: any) {
-        if (err.code === 'P2025') {
+    } catch (error: unknown) {
+        if (esErrorPrisma(error, 'P2025')) {
             throw createError({ statusCode: 404, message: 'El empleado no existe' })
         }
-        throw err
+        throw error
     }
 
-    return {
-        ok: true
-    }
+    return { ok: true }
 })
