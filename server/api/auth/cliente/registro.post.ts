@@ -1,6 +1,5 @@
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import { esComunaPermitida } from '#shared/utils/coberturaComunas'
 
 const esquemaRegistro = z.object({
     correo: z.string().trim().email('Debe ingresar un email válido.').max(50, 'El correo supera el largo permitido.'),
@@ -29,10 +28,6 @@ export default defineEventHandler(async (event) => {
     if (!comuna?.activa) {
         throw createError({ statusCode: 400, message: 'Debe seleccionar una comuna habilitada' })
     }
-    if (!esComunaPermitida(comuna.nom_comuna)) {
-        throw createError({ statusCode: 400, message: 'La comuna seleccionada no pertenece a la cobertura habilitada' })
-    }
-
     const contrasena = await bcrypt.hash(datos.contrasena, 10)
 
     try {

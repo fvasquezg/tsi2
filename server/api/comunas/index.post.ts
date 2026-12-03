@@ -1,5 +1,4 @@
 import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
-import { esComunaPermitida, esSantoDomingo } from '#shared/utils/coberturaComunas'
 
 function esNumeroEntero(value: unknown): value is number | string {
     return (typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''))
@@ -30,18 +29,11 @@ export default defineEventHandler(async (event) => {
     if (nom_comuna.length > 50) {
         throw createError({ statusCode: 400, message: 'El nombre de la comuna no puede superar los 50 caracteres' })
     }
-    if (!esComunaPermitida(nom_comuna)) {
-        throw createError({ statusCode: 400, message: 'Solo se permiten El Tabo, Cartagena, San Antonio y Santo Domingo.' })
-    }
-
-    const diasPermitidos = esSantoDomingo(nom_comuna)
-        ? { dia_desde: 2, dia_hasta: 4 }
-        : { dia_desde: null, dia_hasta: null }
     if (costo_envio < 0 || costo_envio > 32767 || !Number.isSafeInteger(costo_envio)) {
         throw createError({ statusCode: 400, message: 'El costo de envío debe ser un entero entre 0 y 32767' })
     }
 
-    const todosLosDias = diasPermitidos.dia_desde === null && diasPermitidos.dia_hasta === null
+    const todosLosDias = dia_desde === null && dia_hasta === null
     const rangoDiasValido = typeof dia_desde === 'number'
         && typeof dia_hasta === 'number'
         && Number.isSafeInteger(dia_desde)
@@ -50,8 +42,9 @@ export default defineEventHandler(async (event) => {
         && dia_desde <= 7
         && dia_hasta >= 1
         && dia_hasta <= 7
+        && dia_desde <= dia_hasta
 
-    if (!todosLosDias && !rangoDiasValido && !esSantoDomingo(nom_comuna)) {
+    if (!todosLosDias && !rangoDiasValido) {
         throw createError({
             statusCode: 400,
             message: 'Debe indicar ambos días entre 1 y 7 o dejar ambos vacíos para todos los días'
@@ -63,8 +56,8 @@ export default defineEventHandler(async (event) => {
             data: {
                 nom_comuna,
                 costo_envio,
-                dia_desde: diasPermitidos.dia_desde,
-                dia_hasta: diasPermitidos.dia_hasta,
+                dia_desde,
+                dia_hasta,
                 activa: true
             }
         })

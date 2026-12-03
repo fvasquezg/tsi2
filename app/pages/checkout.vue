@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
 import type { Comuna } from '~/types/comuna'
-import { esSantoDomingo, puedeDespacharComuna } from '#shared/utils/coberturaComunas'
+import { puedeDespacharComuna } from '#shared/utils/coberturaComunas'
 
 definePageMeta({
     middleware: ['cliente']
@@ -62,15 +62,27 @@ const comunasDisponibles = computed(() =>
 const comunaSeleccionada = computed(() =>
     comunasDisponibles.value.find(comuna => comuna.cod_comuna === codComunaDespacho.value)
 )
+const nombresDias = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+const rangoDiasDespacho = computed(() => {
+    const comuna = comunaSeleccionada.value
+    if (!comuna || comuna.dia_desde === null || comuna.dia_hasta === null) return null
+
+    const desde = nombresDias[comuna.dia_desde]
+    const hasta = nombresDias[comuna.dia_hasta]
+    if (!desde || !hasta) return null
+    if (comuna.dia_desde === comuna.dia_hasta) return `únicamente los ${desde}`
+    return `de ${desde} a ${hasta}`
+})
+const mensajeDiasDespacho = computed(() => {
+    const comuna = comunaSeleccionada.value
+    if (!comuna || !rangoDiasDespacho.value) return null
+    return `El despacho para ${comuna.nom_comuna} está disponible ${rangoDiasDespacho.value}.`
+})
 const mensajeDespachoNoDisponible = computed(() =>
-    comunaSeleccionada.value && esSantoDomingo(comunaSeleccionada.value.nom_comuna)
-        ? 'Santo Domingo solo permite despacho los días martes, miércoles y jueves.'
-        : 'Selecciona una comuna con despacho habilitado.'
+    mensajeDiasDespacho.value ?? 'Selecciona una comuna con despacho habilitado.'
 )
 const despachoDisponible = computed(() =>
     Boolean(comunaSeleccionada.value && puedeDespacharComuna(
-        comunaSeleccionada.value.nom_comuna,
-        undefined,
         comunaSeleccionada.value.dia_desde,
         comunaSeleccionada.value.dia_hasta
     ))
@@ -327,13 +339,14 @@ async function confirmarCompra() {
                             variant="subtle"
                             title="Despacho no disponible"
                             :description="mensajeDespachoNoDisponible"
+                            :ui="{ title: '!text-texto-login-admin', description: '!text-texto' }"
                         />
                         <UAlert
-                            v-else-if="comunaSeleccionada && esSantoDomingo(comunaSeleccionada.nom_comuna)"
+                            v-else-if="mensajeDiasDespacho"
                             color="info"
                             variant="subtle"
                             title="Días de despacho"
-                            description="Santo Domingo tiene despacho únicamente martes, miércoles y jueves."
+                            :description="mensajeDiasDespacho"
                         />
                         <div class="text-sm text-texto/80">
                             <p>
