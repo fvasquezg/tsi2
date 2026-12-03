@@ -287,7 +287,7 @@ const tableMeta = createTableMeta<Categoria>()
         <!-- tabla del mantenedor -->
         <section v-else>
             <UTable :data="categoriasFiltradas" :columns="columns" :meta="tableMeta"
-                class="rounded-2xl border border-fondo-login bg-fondo-card" :ui="{
+                class="compact-action-controls rounded-2xl border border-fondo-login bg-fondo-card" :ui="{
                     th: 'text-texto font-bold',
                     td: 'text-texto'
                 }">

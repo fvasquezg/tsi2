@@ -270,7 +270,8 @@ function limpiarBusqueda() {
             </UButton>
         </div>
         <section v-else>
-            <UTable :data="cupones" :columns="columns" class="rounded-2xl border border-fondo-login bg-fondo-card" :ui="{
+            <UTable :data="cupones" :columns="columns"
+                class="compact-action-controls rounded-2xl border border-fondo-login bg-fondo-card" :ui="{
                 th: 'px-2 py-3 text-xs font-bold text-texto',
                 td: 'px-2 py-3 text-sm text-texto'
             }">

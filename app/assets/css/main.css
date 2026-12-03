@@ -52,6 +52,10 @@
   padding-block: 0.625rem;
 }
 
+:where(.compact-action-controls button) {
+  min-height: 0;
+}
+
 :where(a[class~="bg-boton"], a[class~="bg-boton-eliminar"]) {
   box-sizing: border-box;
   display: inline-flex;

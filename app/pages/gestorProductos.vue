@@ -480,7 +480,7 @@ function limpiarFiltros() {
         <!-- tabla de usuarios/mantenedor con sus botones en una columna -->
         <section v-else>
             <UTable :data="productosFiltrados" :columns="columns" :meta="tableMeta"
-                class="rounded-2xl border border-fondo-login bg-fondo-card" :ui="{
+                class="compact-action-controls rounded-2xl border border-fondo-login bg-fondo-card" :ui="{
                     th: 'text-texto font-bold px-2 py-3 text-xs',
                     td: 'text-texto px-2 py-3 text-sm'
                 }">

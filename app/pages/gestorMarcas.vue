@@ -310,7 +310,7 @@ function limpiarFiltros() {
                 </div>
 
                 <!-- botones editar y eliminar arriba a la derecha -->
-                <div class="absolute right-2 top-2 flex gap-2">
+                <div class="compact-action-controls absolute right-2 top-2 flex gap-2">
                     <UButton icon="i-lucide-pencil" size="sm" color="neutral" variant="solid"
                         class="bg-boton hover:bg-boton-hover focus:outline-none focus:ring-0 text-texto"
                         @click="abrirFormularioEditar(marca)" />
