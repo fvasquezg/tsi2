@@ -111,6 +111,7 @@ model Cupon {
   codigo               String  @unique @db.VarChar(20)
   porcentaje_descuento Int     @db.TinyInt
   activo               Boolean @default(true)
+  fecha_limite         DateTime @db.Date
 
   ventas Venta[]
 }

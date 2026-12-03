@@ -27,6 +27,7 @@ const navegacion = computed(() => [
         { label: 'Gestor categorias', to: '/gestorCategorias' },
         { label: 'Gestor marcas', to: '/gestorMarcas' },
         { label: 'Gestor productos', to: '/gestorProductos' },
+        { label: 'Gestor cupones', to: '/gestorCupones' },
         { label: 'Gestor stock', to: '/gestorStock' },
         { label: 'Gestor comunas', to: '/gestorComunas' },
     ] : !user.value ? [{ label: 'Login', to: '/login' }] : []),

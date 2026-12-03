@@ -177,7 +177,8 @@ export const CuponScalarFieldEnum = {
   cod_cupon: 'cod_cupon',
   codigo: 'codigo',
   porcentaje_descuento: 'porcentaje_descuento',
-  activo: 'activo'
+  activo: 'activo',
+  fecha_limite: 'fecha_limite'
 } as const
 
 export type CuponScalarFieldEnum = (typeof CuponScalarFieldEnum)[keyof typeof CuponScalarFieldEnum]

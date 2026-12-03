@@ -78,7 +78,7 @@ export type ComunasHabilitadas = Prisma.ComunasHabilitadasModel
 export type Cliente = Prisma.ClienteModel
 /**
  * Model Carrito
- *
+ * 
  */
 export type Carrito = Prisma.CarritoModel
 /**

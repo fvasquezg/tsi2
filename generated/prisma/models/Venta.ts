@@ -621,10 +621,6 @@ export type VentaUncheckedUpdateManyWithoutCuponNestedInput = {
   deleteMany?: Prisma.VentaScalarWhereInput | Prisma.VentaScalarWhereInput[]
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
-}
-
 export type VentaCreateNestedOneWithoutEnvioInput = {
   create?: Prisma.XOR<Prisma.VentaCreateWithoutEnvioInput, Prisma.VentaUncheckedCreateWithoutEnvioInput>
   connectOrCreate?: Prisma.VentaCreateOrConnectWithoutEnvioInput

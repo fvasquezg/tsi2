@@ -41,6 +41,7 @@ export type CuponMinAggregateOutputType = {
   codigo: string | null
   porcentaje_descuento: number | null
   activo: boolean | null
+  fecha_limite: Date | null
 }
 
 export type CuponMaxAggregateOutputType = {
@@ -48,6 +49,7 @@ export type CuponMaxAggregateOutputType = {
   codigo: string | null
   porcentaje_descuento: number | null
   activo: boolean | null
+  fecha_limite: Date | null
 }
 
 export type CuponCountAggregateOutputType = {
@@ -55,6 +57,7 @@ export type CuponCountAggregateOutputType = {
   codigo: number
   porcentaje_descuento: number
   activo: number
+  fecha_limite: number
   _all: number
 }
 
@@ -74,6 +77,7 @@ export type CuponMinAggregateInputType = {
   codigo?: true
   porcentaje_descuento?: true
   activo?: true
+  fecha_limite?: true
 }
 
 export type CuponMaxAggregateInputType = {
@@ -81,6 +85,7 @@ export type CuponMaxAggregateInputType = {
   codigo?: true
   porcentaje_descuento?: true
   activo?: true
+  fecha_limite?: true
 }
 
 export type CuponCountAggregateInputType = {
@@ -88,6 +93,7 @@ export type CuponCountAggregateInputType = {
   codigo?: true
   porcentaje_descuento?: true
   activo?: true
+  fecha_limite?: true
   _all?: true
 }
 
@@ -182,6 +188,7 @@ export type CuponGroupByOutputType = {
   codigo: string
   porcentaje_descuento: number
   activo: boolean
+  fecha_limite: Date
   _count: CuponCountAggregateOutputType | null
   _avg: CuponAvgAggregateOutputType | null
   _sum: CuponSumAggregateOutputType | null
@@ -212,6 +219,7 @@ export type CuponWhereInput = {
   codigo?: Prisma.StringFilter<"Cupon"> | string
   porcentaje_descuento?: Prisma.IntFilter<"Cupon"> | number
   activo?: Prisma.BoolFilter<"Cupon"> | boolean
+  fecha_limite?: Prisma.DateTimeFilter<"Cupon"> | Date | string
   ventas?: Prisma.VentaListRelationFilter
 }
 
@@ -220,6 +228,7 @@ export type CuponOrderByWithRelationInput = {
   codigo?: Prisma.SortOrder
   porcentaje_descuento?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  fecha_limite?: Prisma.SortOrder
   ventas?: Prisma.VentaOrderByRelationAggregateInput
   _relevance?: Prisma.CuponOrderByRelevanceInput
 }
@@ -232,6 +241,7 @@ export type CuponWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.CuponWhereInput | Prisma.CuponWhereInput[]
   porcentaje_descuento?: Prisma.IntFilter<"Cupon"> | number
   activo?: Prisma.BoolFilter<"Cupon"> | boolean
+  fecha_limite?: Prisma.DateTimeFilter<"Cupon"> | Date | string
   ventas?: Prisma.VentaListRelationFilter
 }, "cod_cupon" | "codigo">
 
@@ -240,6 +250,7 @@ export type CuponOrderByWithAggregationInput = {
   codigo?: Prisma.SortOrder
   porcentaje_descuento?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  fecha_limite?: Prisma.SortOrder
   _count?: Prisma.CuponCountOrderByAggregateInput
   _avg?: Prisma.CuponAvgOrderByAggregateInput
   _max?: Prisma.CuponMaxOrderByAggregateInput
@@ -255,12 +266,14 @@ export type CuponScalarWhereWithAggregatesInput = {
   codigo?: Prisma.StringWithAggregatesFilter<"Cupon"> | string
   porcentaje_descuento?: Prisma.IntWithAggregatesFilter<"Cupon"> | number
   activo?: Prisma.BoolWithAggregatesFilter<"Cupon"> | boolean
+  fecha_limite?: Prisma.DateTimeWithAggregatesFilter<"Cupon"> | Date | string
 }
 
 export type CuponCreateInput = {
   codigo: string
   porcentaje_descuento: number
   activo?: boolean
+  fecha_limite: Date | string
   ventas?: Prisma.VentaCreateNestedManyWithoutCuponInput
 }
 
@@ -269,6 +282,7 @@ export type CuponUncheckedCreateInput = {
   codigo: string
   porcentaje_descuento: number
   activo?: boolean
+  fecha_limite: Date | string
   ventas?: Prisma.VentaUncheckedCreateNestedManyWithoutCuponInput
 }
 
@@ -276,6 +290,7 @@ export type CuponUpdateInput = {
   codigo?: Prisma.StringFieldUpdateOperationsInput | string
   porcentaje_descuento?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_limite?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ventas?: Prisma.VentaUpdateManyWithoutCuponNestedInput
 }
 
@@ -284,6 +299,7 @@ export type CuponUncheckedUpdateInput = {
   codigo?: Prisma.StringFieldUpdateOperationsInput | string
   porcentaje_descuento?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_limite?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ventas?: Prisma.VentaUncheckedUpdateManyWithoutCuponNestedInput
 }
 
@@ -292,12 +308,14 @@ export type CuponCreateManyInput = {
   codigo: string
   porcentaje_descuento: number
   activo?: boolean
+  fecha_limite: Date | string
 }
 
 export type CuponUpdateManyMutationInput = {
   codigo?: Prisma.StringFieldUpdateOperationsInput | string
   porcentaje_descuento?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_limite?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CuponUncheckedUpdateManyInput = {
@@ -305,6 +323,7 @@ export type CuponUncheckedUpdateManyInput = {
   codigo?: Prisma.StringFieldUpdateOperationsInput | string
   porcentaje_descuento?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_limite?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CuponOrderByRelevanceInput = {
@@ -318,6 +337,7 @@ export type CuponCountOrderByAggregateInput = {
   codigo?: Prisma.SortOrder
   porcentaje_descuento?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  fecha_limite?: Prisma.SortOrder
 }
 
 export type CuponAvgOrderByAggregateInput = {
@@ -330,6 +350,7 @@ export type CuponMaxOrderByAggregateInput = {
   codigo?: Prisma.SortOrder
   porcentaje_descuento?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  fecha_limite?: Prisma.SortOrder
 }
 
 export type CuponMinOrderByAggregateInput = {
@@ -337,6 +358,7 @@ export type CuponMinOrderByAggregateInput = {
   codigo?: Prisma.SortOrder
   porcentaje_descuento?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  fecha_limite?: Prisma.SortOrder
 }
 
 export type CuponSumOrderByAggregateInput = {
@@ -347,6 +369,10 @@ export type CuponSumOrderByAggregateInput = {
 export type CuponNullableScalarRelationFilter = {
   is?: Prisma.CuponWhereInput | null
   isNot?: Prisma.CuponWhereInput | null
+}
+
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
 }
 
 export type CuponCreateNestedOneWithoutVentasInput = {
@@ -369,6 +395,7 @@ export type CuponCreateWithoutVentasInput = {
   codigo: string
   porcentaje_descuento: number
   activo?: boolean
+  fecha_limite: Date | string
 }
 
 export type CuponUncheckedCreateWithoutVentasInput = {
@@ -376,6 +403,7 @@ export type CuponUncheckedCreateWithoutVentasInput = {
   codigo: string
   porcentaje_descuento: number
   activo?: boolean
+  fecha_limite: Date | string
 }
 
 export type CuponCreateOrConnectWithoutVentasInput = {
@@ -398,6 +426,7 @@ export type CuponUpdateWithoutVentasInput = {
   codigo?: Prisma.StringFieldUpdateOperationsInput | string
   porcentaje_descuento?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_limite?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CuponUncheckedUpdateWithoutVentasInput = {
@@ -405,6 +434,7 @@ export type CuponUncheckedUpdateWithoutVentasInput = {
   codigo?: Prisma.StringFieldUpdateOperationsInput | string
   porcentaje_descuento?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_limite?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -443,6 +473,7 @@ export type CuponSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   codigo?: boolean
   porcentaje_descuento?: boolean
   activo?: boolean
+  fecha_limite?: boolean
   ventas?: boolean | Prisma.Cupon$ventasArgs<ExtArgs>
   _count?: boolean | Prisma.CuponCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cupon"]>
@@ -454,9 +485,10 @@ export type CuponSelectScalar = {
   codigo?: boolean
   porcentaje_descuento?: boolean
   activo?: boolean
+  fecha_limite?: boolean
 }
 
-export type CuponOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"cod_cupon" | "codigo" | "porcentaje_descuento" | "activo", ExtArgs["result"]["cupon"]>
+export type CuponOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"cod_cupon" | "codigo" | "porcentaje_descuento" | "activo" | "fecha_limite", ExtArgs["result"]["cupon"]>
 export type CuponInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ventas?: boolean | Prisma.Cupon$ventasArgs<ExtArgs>
   _count?: boolean | Prisma.CuponCountOutputTypeDefaultArgs<ExtArgs>
@@ -472,6 +504,7 @@ export type $CuponPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     codigo: string
     porcentaje_descuento: number
     activo: boolean
+    fecha_limite: Date
   }, ExtArgs["result"]["cupon"]>
   composites: {}
 }
@@ -846,6 +879,7 @@ export interface CuponFieldRefs {
   readonly codigo: Prisma.FieldRef<"Cupon", 'String'>
   readonly porcentaje_descuento: Prisma.FieldRef<"Cupon", 'Int'>
   readonly activo: Prisma.FieldRef<"Cupon", 'Boolean'>
+  readonly fecha_limite: Prisma.FieldRef<"Cupon", 'DateTime'>
 }
     
 
