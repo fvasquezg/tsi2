@@ -14,12 +14,12 @@ definePageMeta({
 const validarCrearProducto = z.object({
     nom_producto: z.string().min(3, 'Debe ingresar nombre del producto'),
     desc_producto: z.string().min(6, 'Debe ingresar una descripción'),
-    stock: z.coerce.number({ message: 'Debe ser un número' }).int().min(0, 'No puede ser negativo'),
-    stock_critico: z.coerce.number({ message: 'Debe ser un número' }).int().min(0),
+    stock: z.coerce.number({ message: 'Debe ser un número' }).int('El stock debe ser un número entero.').min(0, 'No puede ser negativo'),
+    stock_critico: z.coerce.number({ message: 'Debe ser un número' }).int('El stock crítico debe ser un número entero.').min(0, 'El stock crítico no puede ser negativo.'),
     precio_unitario: z.coerce.number({ message: 'Debe ser un número' }).min(1, 'Debe ser mayor a 0'),
     //PENDIENTES DE REVISAR CÓMO DEBEN SER
     cod_marca: z.number({ message: 'Debe seleccionar una marca' }),
-    categorias: z.array(z.number()).min(1, 'Debe seleccionar al menos una categoría'),
+    categorias: z.array(z.number({ message: 'Una o más categorías seleccionadas no son válidas.' })).min(1, 'Debe seleccionar al menos una categoría'),
 })
 
 const paginaActual = ref(1)
@@ -259,11 +259,11 @@ const archivoImagenEditar = ref<File | null>(null)
 const validarEditarProducto = z.object({
     nom_producto: z.string().min(3, 'Debe ingresar nombre del producto'),
     desc_producto: z.string().min(6, 'Debe ingresar una descripción'),
-    stock: z.coerce.number({ message: 'Debe ser un número' }).int().min(0, 'No puede ser negativo'),
-    stock_critico: z.coerce.number({ message: 'Debe ser un número' }).int().min(0),
+    stock: z.coerce.number({ message: 'Debe ser un número' }).int('El stock debe ser un número entero.').min(0, 'No puede ser negativo'),
+    stock_critico: z.coerce.number({ message: 'Debe ser un número' }).int('El stock crítico debe ser un número entero.').min(0, 'El stock crítico no puede ser negativo.'),
     precio_unitario: z.coerce.number({ message: 'Debe ser un número' }).min(1, 'Debe ser mayor a 0'),
     cod_marca: z.number({ message: 'Debe seleccionar una marca' }),
-    categorias: z.array(z.number()).min(1, 'Debe seleccionar al menos una categoría'),
+    categorias: z.array(z.number({ message: 'Una o más categorías seleccionadas no son válidas.' })).min(1, 'Debe seleccionar al menos una categoría'),
 })
 
 // Esto es para que cuando se abra un producto se abra con las cosas cargadas

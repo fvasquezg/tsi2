@@ -61,7 +61,7 @@ const validarEdicionCliente = z.object({
     ap_paterno: z.string().trim().min(1, 'Ingresa el apellido paterno.').max(30, 'Máximo 30 caracteres.'),
     ap_materno: z.string().trim().min(1, 'Ingresa el apellido materno.').max(30, 'Máximo 30 caracteres.'),
     direccion: z.string().trim().min(1, 'Ingresa la dirección.').max(100, 'Máximo 100 caracteres.'),
-    cod_comuna: z.number().int().positive('Selecciona una comuna.'),
+    cod_comuna: z.number({ message: 'Selecciona una comuna válida.' }).int('Selecciona una comuna válida.').positive('Selecciona una comuna válida.'),
     fono: z.string().trim().min(1, 'Ingresa el teléfono.').max(12, 'Máximo 12 caracteres.'),
     activa: z.boolean()
 })

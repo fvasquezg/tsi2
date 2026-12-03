@@ -11,11 +11,11 @@ const validarComuna = z.object({
     nom_comuna: z.string().trim().min(1, 'Debe ingresar el nombre de la comuna').max(50, 'Máximo 50 caracteres'),
     costo_envio: z.preprocess(
         value => value === '' || value === null || value === undefined ? undefined : value,
-        z.coerce.number().int('El costo de envío debe ser un número entero').min(0, 'El costo no puede ser negativo').max(32767, 'El costo supera el máximo permitido')
+        z.coerce.number({ message: 'Ingrese un valor válido.' }).int('El costo de envío debe ser un número entero').min(0, 'El costo no puede ser negativo').max(32767, 'El costo supera el máximo permitido')
     ),
     todosLosDias: z.boolean(),
-    dia_desde: z.number().int().min(1).max(7),
-    dia_hasta: z.number().int().min(1).max(7)
+    dia_desde: z.number({ message: 'Selecciona un día válido para el inicio.' }).int('Selecciona un día válido para el inicio.').min(1, 'Selecciona un día válido para el inicio.').max(7, 'Selecciona un día válido para el inicio.'),
+    dia_hasta: z.number({ message: 'Selecciona un día válido para el término.' }).int('Selecciona un día válido para el término.').min(1, 'Selecciona un día válido para el término.').max(7, 'Selecciona un día válido para el término.')
 }).refine(datos => datos.todosLosDias || datos.dia_desde <= datos.dia_hasta, {
     message: 'El día inicial debe ser anterior o igual al día final.',
     path: ['dia_hasta']

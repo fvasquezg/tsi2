@@ -33,19 +33,19 @@ const comunasActivas = computed(() => (comunas.value ?? []).filter((comuna) => c
 const colorFondoCamposFormulario = 'bg-fondo-login-admin/10 text-texto-login-admin ring-2 ring-boton'
 
 const validarCliente = z.object({
-    correo: z.string().trim().email('Debe ingresar un email válido.').max(50),
-    nombres: z.string().trim().min(1, 'Debe ingresar sus nombres.').max(50),
-    ap_paterno: z.string().trim().min(1, 'Debe ingresar su apellido paterno.').max(30),
-    ap_materno: z.string().trim().min(1, 'Debe ingresar su apellido materno.').max(30),
-    direccion: z.string().trim().min(1, 'Debe ingresar su dirección.').max(100),
-    cod_comuna: z.number().int().positive('Debe seleccionar una comuna.'),
-    fono: z.string().trim().min(1, 'Debe ingresar su teléfono.').max(12)
+    correo: z.string().trim().email('Debe ingresar un email válido.').max(50, 'El correo no puede superar los 50 caracteres.'),
+    nombres: z.string().trim().min(1, 'Debe ingresar sus nombres.').max(50, 'Los nombres no pueden superar los 50 caracteres.'),
+    ap_paterno: z.string().trim().min(1, 'Debe ingresar su apellido paterno.').max(30, 'Los apellidos no pueden superar los 30 caracteres.'),
+    ap_materno: z.string().trim().min(1, 'Debe ingresar su apellido materno.').max(30, 'Los apellidos no pueden superar los 30 caracteres.'),
+    direccion: z.string().trim().min(1, 'Debe ingresar su dirección.').max(100, 'La dirección no puede superar los 100 caracteres.'),
+    cod_comuna: z.number({ message: 'Selecciona una comuna válida.' }).int('Selecciona una comuna válida.').positive('Selecciona una comuna válida.'),
+    fono: z.string().trim().min(1, 'Debe ingresar su teléfono.').max(12, 'El teléfono no puede superar los 12 caracteres.')
 })
 const validarEmpleado = z.object({
-    correo: z.string().trim().email('Debe ingresar un email válido.').max(50),
-    nombres: z.string().trim().min(1, 'Debe ingresar sus nombres.').max(50),
-    ap_paterno: z.string().trim().min(1, 'Debe ingresar su apellido paterno.').max(30),
-    ap_materno: z.string().trim().min(1, 'Debe ingresar su apellido materno.').max(30)
+    correo: z.string().trim().email('Debe ingresar un email válido.').max(50, 'El correo no puede superar los 50 caracteres.'),
+    nombres: z.string().trim().min(1, 'Debe ingresar sus nombres.').max(50, 'Los nombres no pueden superar los 50 caracteres.'),
+    ap_paterno: z.string().trim().min(1, 'Debe ingresar su apellido paterno.').max(30, 'Los apellidos no pueden superar los 30 caracteres.'),
+    ap_materno: z.string().trim().min(1, 'Debe ingresar su apellido materno.').max(30, 'Los apellidos no pueden superar los 30 caracteres.')
 })
 const validarContrasena = z.object({
     contrasenaActual: z.string().min(1, 'Ingresa tu contraseña actual.'),

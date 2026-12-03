@@ -129,7 +129,7 @@ const montoIvaIncluido = computed(() =>
 
 const esquemaDespacho = z.object({
     direccion_venta: z.string().trim().min(1, 'Ingresa una dirección.').max(100, 'La dirección no puede superar 100 caracteres.'),
-    cod_comuna: z.number({ message: 'Selecciona una comuna.' }).int().positive('Selecciona una comuna.')
+    cod_comuna: z.number({ message: 'Selecciona una comuna válida.' }).int('Selecciona una comuna válida.').positive('Selecciona una comuna válida.')
 })
 const esquemaContacto = z.object({
     nombres: z.string().trim().min(1, 'Ingresa los nombres.').max(50, 'Los nombres no pueden superar 50 caracteres.'),
