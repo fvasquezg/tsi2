@@ -5,7 +5,7 @@ import { fechaActualChile } from '#shared/utils/fechaChile'
 import { z } from 'zod'
 
 definePageMeta({
-    middleware: ['empleado']
+    middleware: ['admin']
 })
 
 const validarCupon = z.object({
