@@ -35,3 +35,27 @@
 :root {
   --ui-primary: var(--color-borde);
 }
+
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), select) {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+}
+
+:where(textarea) {
+  box-sizing: border-box;
+  min-height: 6rem;
+}
+
+:where(button) {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+}
+
+:where(a[class~="bg-boton"], a[class~="bg-boton-eliminar"]) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+}
