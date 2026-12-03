@@ -10,6 +10,7 @@ const paginaActual = ref(1)
 
 const busqueda = ref('')
 const busquedaAplicada = ref('')
+const errorCategoriaRuta = ref('')
 const buscarMarca = ref('')
 const marcasSeleccionadas = ref<number[]>([])
 const categoriasSeleccionadas = ref<number[]>([])
@@ -24,15 +25,27 @@ const puedeAgregarAlCarrito = computed(() =>
     user.value?.tipo_usuario === 'cliente' && carritoListo.value && !actualizandoCarrito.value
 )
 
-const { data: categorias, pending: cargandoCategorias, error: errorCategorias } = await useFetch<Categoria[]>('/api/categorias')
+const {
+    data: categorias,
+    pending: cargandoCategorias,
+    error: errorCategorias,
+    refresh: refreshCategorias
+} = await useFetch<Categoria[]>('/api/categorias')
 async function aplicarCategoriaDeRuta(valor: unknown) {
     if (typeof valor !== 'string' || !valor.trim()) return
+    if (errorCategorias.value) return
 
     const nombreCategoria = valor.trim().toLocaleLowerCase('es-CL')
     const categoria = (categorias.value ?? []).find(
         item => item.nom_categoria.toLocaleLowerCase('es-CL') === nombreCategoria
     )
-    if (categoria) categoriasSeleccionadas.value = [categoria.cod_categoria]
+    if (!categoria) {
+        errorCategoriaRuta.value = `No encontramos la categoría "${valor}" en el catálogo.`
+        return
+    }
+
+    errorCategoriaRuta.value = ''
+    categoriasSeleccionadas.value = [categoria.cod_categoria]
 
     if (import.meta.client) {
         const query = { ...route.query }
@@ -79,16 +92,53 @@ const parametrosCatalogo = computed(() => ({
 const {
     data: resultadoCatalogo,
     pending: cargandoProductos,
-    error: errorProductos
+    error: errorProductos,
+    refresh: refreshCatalogo
 } = await useFetch<ProductosPaginados>('/api/productos/catalogo', { query: parametrosCatalogo })
-const { data: marcas, pending: cargandoMarcas, error: errorMarcas } = await useFetch<Marca[]>('/api/marcas')
+const {
+    data: marcas,
+    pending: cargandoMarcas,
+    error: errorMarcas,
+    refresh: refreshMarcas
+} = await useFetch<Marca[]>('/api/marcas')
 
 const errorCatalogo = computed(() => errorProductos.value || errorMarcas.value || errorCategorias.value)
+const mostrarErrorCatalogo = computed(() => Boolean(errorCatalogo.value || errorCategoriaRuta.value))
 const cargandoCatalogo = computed(() => cargandoProductos.value || cargandoMarcas.value || cargandoCategorias.value)
 const productosFiltrados = computed(() => resultadoCatalogo.value?.productos ?? [])
 const totalProductosFiltrados = computed(() => resultadoCatalogo.value?.total ?? 0)
 const totalPaginas = computed(() => resultadoCatalogo.value?.totalPaginas ?? 0)
 const productosPorPagina = computed(() => resultadoCatalogo.value?.porPagina ?? 40)
+const nombresCategoriasSeleccionadas = computed(() =>
+    (categorias.value ?? [])
+        .filter(categoria => categoriasSeleccionadas.value.includes(categoria.cod_categoria))
+        .map(categoria => categoria.nom_categoria)
+)
+const tituloCatalogo = computed(() => {
+    if (busqueda.value.trim()) return `Búsqueda: ${busqueda.value.trim()}`
+    if (nombresCategoriasSeleccionadas.value.length) {
+        return `Productos de ${nombresCategoriasSeleccionadas.value.join(', ')}`
+    }
+    if (typeof route.query.categoria === 'string') {
+        return `Productos de ${route.query.categoria}`
+    }
+    return 'Todos los productos'
+})
+const vacioPorCategoria = computed(() =>
+    categoriasSeleccionadas.value.length > 0
+    && !busquedaAplicada.value
+    && marcasSeleccionadas.value.length === 0
+)
+const tituloEstadoVacio = computed(() =>
+    vacioPorCategoria.value
+        ? `Aún no hay productos en ${nombresCategoriasSeleccionadas.value.join(', ')}`
+        : 'No encontramos productos'
+)
+const descripcionEstadoVacio = computed(() =>
+    vacioPorCategoria.value
+        ? 'Prueba nuevamente más adelante o vuelve a ver todas las categorías.'
+        : 'Prueba con otro término o modifica los filtros seleccionados.'
+)
 const marcasFiltradas = computed(() => {
     const texto = buscarMarca.value.trim().toLocaleLowerCase('es-CL')
     return (marcas.value ?? []).filter((marca) => marca.nom_marca.toLocaleLowerCase('es-CL').includes(texto))
@@ -119,6 +169,7 @@ function formatearPrecio(valor: number): string {
 }
 
 function limpiarFiltros() {
+    errorCategoriaRuta.value = ''
     busqueda.value = ''
     busquedaAplicada.value = ''
     buscarMarca.value = ''
@@ -128,7 +179,20 @@ function limpiarFiltros() {
     paginaActual.value = 1
 }
 
+async function reintentarCatalogo() {
+    await Promise.all([refreshCategorias(), refreshMarcas(), refreshCatalogo()])
+    if (!errorCategorias.value && route.query.categoria) {
+        await aplicarCategoriaDeRuta(route.query.categoria)
+    }
+}
+
+function volverAlCatalogo() {
+    errorCategoriaRuta.value = ''
+    return navigateTo('/productos')
+}
+
 function toggleCategoria(codCategoria: number) {
+    errorCategoriaRuta.value = ''
     categoriasSeleccionadas.value = categoriasSeleccionadas.value.includes(codCategoria)
         ? categoriasSeleccionadas.value.filter((codigo) => codigo !== codCategoria)
         : [...categoriasSeleccionadas.value, codCategoria]
@@ -165,7 +229,7 @@ async function agregarAlCarrito(producto: Producto) {
         <header class="flex flex-col gap-4 border-b-2 border-fondo-login pb-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-texto-login-admin">
-                    Búsqueda: {{ busqueda.trim() || 'Todos los productos' }}
+                    {{ tituloCatalogo }}
                 </h1>
                 <p class="mt-1 text-sm text-texto/70">
                     {{ totalProductosFiltrados }} {{ totalProductosFiltrados === 1 ? 'producto' : 'productos' }}
@@ -189,8 +253,30 @@ async function agregarAlCarrito(producto: Producto) {
             </div>
         </header>
 
-        <UAlert v-if="errorCatalogo" color="error" variant="subtle" title="No se pudo cargar el catálogo"
-            description="Intenta recargar la página. Si el problema continúa, vuelve a intentarlo más tarde." />
+        <div v-if="mostrarErrorCatalogo" class="space-y-3">
+            <UAlert
+                color="error"
+                variant="subtle"
+                :title="errorCategoriaRuta ? 'Categoría no disponible' : 'No se pudo cargar el catálogo'"
+                :description="errorCategoriaRuta || getApiErrorMessage(errorCatalogo, 'Intenta recargar la página.')"
+            />
+            <div class="flex flex-wrap gap-3">
+                <UButton
+                    v-if="errorCatalogo"
+                    class="bg-boton font-semibold text-texto-login-admin hover:bg-boton-hover"
+                    @click="reintentarCatalogo"
+                >
+                    Reintentar
+                </UButton>
+                <UButton
+                    v-if="errorCategoriaRuta"
+                    class="bg-white font-semibold text-texto-login-admin ring-1 ring-fondo-login hover:bg-fondo-card"
+                    @click="volverAlCatalogo"
+                >
+                    Ver todos los productos
+                </UButton>
+            </div>
+        </div>
 
         <div v-else-if="cargandoCatalogo" class="rounded-2xl border border-fondo-login bg-white p-12 text-center text-texto/70">
             Cargando productos...
@@ -278,8 +364,8 @@ async function agregarAlCarrito(producto: Producto) {
                     <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-fondo-card text-texto-login-admin">
                         <UIcon name="i-lucide-search-x" class="h-7 w-7" />
                     </div>
-                    <h2 class="mt-4 text-lg font-bold text-texto-login-admin">No encontramos productos</h2>
-                    <p class="mt-1 text-sm text-texto/70">Prueba con otro término o modifica los filtros seleccionados.</p>
+                    <h2 class="mt-4 text-lg font-bold text-texto-login-admin">{{ tituloEstadoVacio }}</h2>
+                    <p class="mt-1 text-sm text-texto/70">{{ descripcionEstadoVacio }}</p>
                     <UButton class="mt-5 bg-boton px-4 py-2 font-semibold text-texto-login-admin hover:bg-boton-hover"
                         @click="limpiarFiltros">
                         Limpiar búsqueda y filtros
