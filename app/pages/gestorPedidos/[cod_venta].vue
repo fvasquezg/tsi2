@@ -270,11 +270,11 @@ async function cancelarPedido() {
     } finally {
         cancelandoPedido.value = false
     }
+}
 
-    function abrirConfirmacionCancelacion() {
-        errorCancelacion.value = ''
-        mostrarConfirmacionCancelar.value = true
-    }
+function abrirConfirmacionCancelacion() {
+    errorCancelacion.value = ''
+    mostrarConfirmacionCancelar.value = true
 }
 </script>
 

@@ -37,10 +37,10 @@ type PedidosPaginados = {
 const paginaActual = ref(1)
 const busqueda = ref('')
 const estadoSeleccionado = ref<number | null>(null)
-const pedidoParaEliminar = ref<Pedido | null>(null)
-const mostrandoConfirmacionEliminar = ref(false)
-const eliminandoPedido = ref(false)
-const errorEliminar = ref('')
+const pedidoParaCancelar = ref<Pedido | null>(null)
+const mostrandoConfirmacionCancelar = ref(false)
+const cancelandoPedido = ref(false)
+const errorCancelacion = ref('')
 const fechaDesde = ref('')
 const fechaHasta = ref('')
 const errorInforme = ref('')
@@ -110,29 +110,29 @@ function limpiarFiltros() {
     paginaActual.value = 1
 }
 
-function abrirConfirmacionEliminar(pedido: Pedido) {
-    pedidoParaEliminar.value = pedido
-    errorEliminar.value = ''
-    mostrandoConfirmacionEliminar.value = true
+function abrirConfirmacionCancelacion(pedido: Pedido) {
+    pedidoParaCancelar.value = pedido
+    errorCancelacion.value = ''
+    mostrandoConfirmacionCancelar.value = true
 }
 
-async function eliminarPedido() {
-    if (!pedidoParaEliminar.value) return
-    eliminandoPedido.value = true
-    errorEliminar.value = ''
+async function cancelarPedido() {
+    if (!pedidoParaCancelar.value) return
+    cancelandoPedido.value = true
+    errorCancelacion.value = ''
 
     try {
-        await $fetch(`/api/pedidos/${pedidoParaEliminar.value.cod_venta}/estado`, {
+        await $fetch(`/api/pedidos/${pedidoParaCancelar.value.cod_venta}/estado`, {
             method: 'PATCH',
             body: { estado: 5 }
         })
-        mostrandoConfirmacionEliminar.value = false
+        mostrandoConfirmacionCancelar.value = false
         toast.add({ color: 'success', title: 'Pedido cancelado; se conservó el registro y se devolvió el stock.' })
         await refresh()
     } catch (error: unknown) {
-        errorEliminar.value = getApiErrorMessage(error, 'No se pudo cancelar el pedido.')
+        errorCancelacion.value = getApiErrorMessage(error, 'No se pudo cancelar el pedido.')
     } finally {
-        eliminandoPedido.value = false
+        cancelandoPedido.value = false
     }
 }
 
@@ -271,9 +271,9 @@ async function generarInforme() {
                     <UButton
                         v-if="pedido.estado === 1 || pedido.estado === 2"
                         class="bg-boton-eliminar font-bold text-white hover:bg-boton-eliminar-hover"
-                        @click="abrirConfirmacionEliminar(pedido)"
+                        @click="abrirConfirmacionCancelacion(pedido)"
                     >
-                        Eliminar
+                        Cancelar pedido
                     </UButton>
                 </div>
             </article>
@@ -304,18 +304,18 @@ async function generarInforme() {
         </div>
 
         <Popups
-            v-model:open="mostrandoConfirmacionEliminar"
-            title="Eliminar pedido"
-            :description="pedidoParaEliminar
-                ? `¿Eliminar el pedido #${pedidoParaEliminar.cod_venta}? No se borrará de la base de datos: quedará como Cancelado y sus productos volverán al inventario.`
+            v-model:open="mostrandoConfirmacionCancelar"
+            title="Cancelar pedido"
+            :description="pedidoParaCancelar
+                ? `¿Confirmas la cancelación del pedido #${pedidoParaCancelar.cod_venta}? El registro se conservará en la base de datos y los productos volverán al inventario.`
                 : ''"
         >
             <UAlert
-                v-if="errorEliminar"
+                v-if="errorCancelacion"
                 color="error"
                 variant="subtle"
-                title="No se pudo eliminar"
-                :description="errorEliminar"
+                title="No se pudo cancelar"
+                :description="errorCancelacion"
                 class="mb-4"
             />
             <div class="flex items-center justify-between gap-3">
@@ -323,19 +323,19 @@ async function generarInforme() {
                     type="button"
                     variant="outline"
                     class="w-full justify-center border-boton text-texto-login-admin"
-                    :disabled="eliminandoPedido"
-                    @click="mostrandoConfirmacionEliminar = false"
+                    :disabled="cancelandoPedido"
+                    @click="mostrandoConfirmacionCancelar = false"
                 >
                     Volver
                 </UButton>
                 <UButton
                     type="button"
-                    :loading="eliminandoPedido"
-                    :disabled="eliminandoPedido"
+                    :loading="cancelandoPedido"
+                    :disabled="cancelandoPedido"
                     class="w-full justify-center bg-boton-eliminar font-bold text-white hover:bg-boton-eliminar-hover"
-                    @click="eliminarPedido"
+                    @click="cancelarPedido"
                 >
-                    Confirmar
+                    Confirmar cancelación
                 </UButton>
             </div>
         </Popups>
