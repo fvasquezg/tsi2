@@ -1,11 +1,8 @@
 import { z } from 'zod'
 import { requireClienteSession } from '../../utils/requireClienteSession'
 import { fechaActualChile } from '#shared/utils/fechaChile'
-<<<<<<< HEAD
 import { esComunaPermitida, puedeDespacharComuna } from '#shared/utils/coberturaComunas'
-=======
 import { generarBoletaPdf } from '../../utils/boletaPdf'
->>>>>>> b027cc29f277f4c6da267c4b9be06b54698d9c4e
 
 const esquemaCompra = z.object({
     tipo_entrega: z.union([z.literal(1), z.literal(2)]),
