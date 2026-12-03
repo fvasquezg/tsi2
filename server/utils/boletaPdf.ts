@@ -4,6 +4,7 @@ import { mkdir, rename, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import PDFDocument from 'pdfkit'
 import { prisma } from './prisma'
+import { calcularMontosVenta } from '#shared/utils/ivaIncluido'
 
 const directorioBoletas = resolve(process.cwd(), '.data', 'boletas')
 
@@ -147,7 +148,7 @@ export async function generarBoletaPdf(codVenta: number): Promise<string> {
                 const descuento = venta.cupon
                     ? Math.round(subtotalProductos * venta.cupon.porcentaje_descuento / 100)
                     : 0
-                const montoIva = venta.total - venta.total_neto - costoEnvio
+                const montoIva = calcularMontosVenta(subtotalProductos - descuento).iva
                 const yResumen = Math.max(y + 8, documento.y + 8)
 
                 documento.moveTo(margen, yResumen).lineTo(margen + ancho, yResumen).stroke()
@@ -159,7 +160,7 @@ export async function generarBoletaPdf(codVenta: number): Promise<string> {
                     fila += negrita ? 22 : 18
                 }
 
-                escribirMonto('Subtotal productos', subtotalProductos)
+                escribirMonto('Productos (IVA incluido)', subtotalProductos)
                 if (venta.cupon) {
                     documento.font('Helvetica').fontSize(9)
                         .text(`Cupón ${venta.cupon.codigo} (${venta.cupon.porcentaje_descuento}%)`, margen, fila)
@@ -167,8 +168,7 @@ export async function generarBoletaPdf(codVenta: number): Promise<string> {
                 }
                 if (descuento > 0) escribirMonto('Descuento', -descuento)
                 if (venta.envio) escribirMonto('Despacho', costoEnvio)
-                escribirMonto(`Neto`, venta.total_neto)
-                escribirMonto(`IVA (${venta.iva}%)`, montoIva)
+                escribirMonto(`IVA incluido (${venta.iva}%, informativo)`, montoIva)
                 escribirMonto('TOTAL', venta.total, true)
                 documento.end()
             } catch (error: unknown) {

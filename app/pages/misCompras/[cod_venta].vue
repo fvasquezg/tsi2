@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
+import { calcularMontosVenta } from '#shared/utils/ivaIncluido'
 
 definePageMeta({
     middleware: ['cliente']
@@ -48,12 +49,12 @@ const estadosSeguimiento = [
 const subtotalProductos = computed(() =>
     compra.value?.detalles.reduce((total, detalle) => total + detalle.subtotal, 0) ?? 0
 )
-const descuento = computed(() =>
-    compra.value ? Math.max(0, subtotalProductos.value - compra.value.total_neto) : 0
-)
+const descuento = computed(() => compra.value?.cupon
+    ? Math.round(subtotalProductos.value * compra.value.cupon.porcentaje_descuento / 100)
+    : 0)
 const costoEnvio = computed(() => compra.value?.envio?.costo_envio ?? 0)
 const montoIva = computed(() =>
-    compra.value ? compra.value.total - compra.value.total_neto - costoEnvio.value : 0
+    calcularMontosVenta(subtotalProductos.value - descuento.value).iva
 )
 
 function formatearPrecio(valor: number): string {
@@ -229,7 +230,7 @@ function metodoPagoTexto(metodo: number): string {
                         <h2 class="text-lg font-bold text-texto-login-admin">Resumen</h2>
                         <dl class="mt-3 space-y-3 text-sm text-texto-login-admin">
                             <div class="flex justify-between gap-3">
-                                <dt>Subtotal</dt>
+                                <dt>Productos (IVA incluido)</dt>
                                 <dd>{{ formatearPrecio(subtotalProductos) }}</dd>
                             </div>
                             <div v-if="compra.cupon" class="flex justify-between gap-3 text-green-800">
@@ -241,7 +242,7 @@ function metodoPagoTexto(metodo: number): string {
                                 <dd>{{ formatearPrecio(costoEnvio) }}</dd>
                             </div>
                             <div class="flex justify-between gap-3">
-                                <dt>IVA ({{ compra.iva }}%)</dt>
+                                <dt>IVA incluido ({{ compra.iva }}%, informativo)</dt>
                                 <dd>{{ formatearPrecio(montoIva) }}</dd>
                             </div>
                             <div class="flex justify-between gap-3 border-t border-fondo-login pt-3 font-extrabold">

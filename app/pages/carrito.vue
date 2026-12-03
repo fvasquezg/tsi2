@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { calcularMontosVenta } from '#shared/utils/ivaIncluido'
 import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
 
 const { user } = useUserSession()
@@ -6,6 +7,7 @@ const { items, cantidadTotal, subtotal, cambiarCantidad, quitar, vaciar, cargar,
 const toast = useToast()
 
 const esCliente = computed(() => user.value?.tipo_usuario === 'cliente')
+const ivaIncluido = computed(() => calcularMontosVenta(subtotal.value).iva)
 
 function formatearPrecio(valor: number): string {
     return new Intl.NumberFormat('es-CL', {
@@ -131,8 +133,12 @@ async function ejecutarAccion(accion: () => Promise<unknown>) {
             <aside class="space-y-4 rounded-xl border border-fondo-login bg-white p-5">
                 <h2 class="text-lg font-bold text-texto-login-admin">Resumen</h2>
                 <div class="flex justify-between border-t border-fondo-login pt-4 text-lg font-extrabold text-texto-login-admin">
-                    <span>Subtotal</span>
+                    <span>Productos (IVA incluido)</span>
                     <span>{{ formatearPrecio(subtotal) }}</span>
+                </div>
+                <div class="flex justify-between gap-4 text-sm text-texto/70">
+                    <span>IVA incluido (19%, informativo)</span>
+                    <span>{{ formatearPrecio(ivaIncluido) }}</span>
                 </div>
                 <p class="text-sm leading-relaxed text-texto/70">
                     Elige despacho o retiro y revisa el total final en el siguiente paso.

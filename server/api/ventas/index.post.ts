@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { requireClienteSession } from '../../utils/requireClienteSession'
 import { fechaActualChile } from '#shared/utils/fechaChile'
 import { puedeDespacharComuna } from '#shared/utils/coberturaComunas'
+import { calcularMontosVenta, TASA_IVA } from '#shared/utils/ivaIncluido'
 import { generarBoletaPdf } from '../../utils/boletaPdf'
 
 const esquemaCompra = z.object({
@@ -26,8 +27,6 @@ const esquemaCompra = z.object({
         })
     }
 })
-
-const TASA_IVA = 19
 
 export default defineEventHandler(async (event) => {
     const idCliente = await requireClienteSession(event)
@@ -139,9 +138,7 @@ export default defineEventHandler(async (event) => {
 
         const descuento = cupon ? Math.round(subtotal * cupon.porcentaje_descuento / 100) : 0
         const subtotalConDescuento = subtotal - descuento
-        const iva = Math.round(subtotalConDescuento * TASA_IVA / 100)
-        const total_neto = subtotalConDescuento
-        const total = subtotalConDescuento + iva + costoEnvio
+        const { neto: total_neto, total } = calcularMontosVenta(subtotalConDescuento, costoEnvio)
         if (!Number.isSafeInteger(total) || total < 0 || total > 2_147_483_647) {
             throw createError({ statusCode: 400, message: 'El total de la compra supera el monto permitido.' })
         }

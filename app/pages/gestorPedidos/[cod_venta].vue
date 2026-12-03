@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import { diaSemanaChile, puedeDespacharComuna } from '#shared/utils/coberturaComunas'
+import { calcularMontosVenta } from '#shared/utils/ivaIncluido'
 import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
 
 definePageMeta({
@@ -94,11 +95,15 @@ const comunasDespachables = computed(() =>
 const despachoEditable = computed(() =>
     pedido.value?.tipo_entrega === 1 && pedido.value.estado !== 3 && pedido.value.estado !== 4
 )
-const descuentoAplicado = computed(() => {
-    if (!pedido.value?.cupon) return 0
-    const subtotalProductos = pedido.value.detalles.reduce((total, detalle) => total + detalle.subtotal, 0)
-    return Math.max(0, subtotalProductos - pedido.value.total_neto)
-})
+const subtotalProductos = computed(() =>
+    pedido.value?.detalles.reduce((total, detalle) => total + detalle.subtotal, 0) ?? 0
+)
+const descuentoAplicado = computed(() => pedido.value?.cupon
+    ? Math.round(subtotalProductos.value * pedido.value.cupon.porcentaje_descuento / 100)
+    : 0)
+const montoIvaIncluido = computed(() =>
+    calcularMontosVenta(subtotalProductos.value - descuentoAplicado.value).iva
+)
 
 const esquemaDespacho = z.object({
     direccion_venta: z.string().trim().min(1, 'Ingresa una dirección.').max(100, 'La dirección no puede superar 100 caracteres.'),
@@ -301,13 +306,14 @@ async function guardarDespacho() {
                     </article>
                 </div>
                 <dl class="ml-auto grid max-w-sm grid-cols-2 gap-2 text-sm text-texto">
-                    <dt>Neto</dt><dd class="text-right">{{ formatearPrecio(pedido.total_neto) }}</dd>
-                    <dt>IVA ({{ pedido.iva }}%)</dt><dd class="text-right">{{ formatearPrecio(Math.round(pedido.total_neto * pedido.iva / 100)) }}</dd>
+                    <dt>Productos (IVA incluido)</dt><dd class="text-right">{{ formatearPrecio(subtotalProductos) }}</dd>
                     <dt>Envío</dt><dd class="text-right">{{ formatearPrecio(pedido.envio?.costo_envio ?? 0) }}</dd>
                     <dt v-if="pedido.cupon">
                         Descuento {{ pedido.cupon.codigo }} ({{ pedido.cupon.porcentaje_descuento }}%)
                     </dt>
                     <dd v-if="pedido.cupon" class="text-right">-{{ formatearPrecio(descuentoAplicado) }}</dd>
+                    <dt>IVA incluido ({{ pedido.iva }}%, informativo)</dt>
+                    <dd class="text-right">{{ formatearPrecio(montoIvaIncluido) }}</dd>
                     <dt>Método de pago</dt><dd class="text-right">{{ metodosPago[pedido.metodo_pago] ?? 'No especificado' }}</dd>
                     <dt class="border-t border-fondo-login pt-2 font-bold">Total</dt>
                     <dd class="border-t border-fondo-login pt-2 text-right font-bold">{{ formatearPrecio(pedido.total) }}</dd>
