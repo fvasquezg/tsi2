@@ -124,7 +124,7 @@ const opcionesCuenta = computed(() => [
                             class="rounded-lg px-3 py-1 text-sm transition-colors" :class="gestorActivo
                                 ? 'bg-white text-texto-login-admin font-bold'
                                 : 'text-texto-login-admin font-semibold hover:bg-white/40'">
-                            Gestores
+                            Mantenedores
                         </UButton>
                     </UDropdownMenu>
                     <UDropdownMenu v-if="opcionesInformes.length" :items="opcionesInformes"
