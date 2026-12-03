@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+import { requireAdminSession } from '../../../utils/requireAdminSession'
 import { esErrorPrisma } from '../../../utils/erroresPrisma'
 import { validarIdPositivo } from '../../../utils/validacionesAdmin'
 
@@ -12,7 +12,7 @@ const esquemaContrasena = z.object({
 })
 
 export default defineEventHandler(async (event) => {
-    await requireEmpleadoSession(event)
+    await requireAdminSession(event)
     const idCliente = validarIdPositivo(
         getRouterParam(event, 'id_cliente'),
         'Código de cliente inválido.'

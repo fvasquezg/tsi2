@@ -31,6 +31,10 @@ type ClientesPaginados = {
 
 const paginaActual = ref(1)
 const busqueda = ref('')
+const { user } = useUserSession()
+const esAdministrador = computed(() =>
+    user.value?.tipo_usuario === 'empleado' && user.value.tipo_cuenta === 1
+)
 const toast = useToast()
 const parametrosClientes = computed(() => ({
     pagina: paginaActual.value,
@@ -241,12 +245,14 @@ async function guardarContrasenaCliente() {
                         Ver historial
                     </NuxtLink>
                     <UButton
+                        v-if="esAdministrador"
                         class="bg-boton font-bold text-texto-login-admin hover:bg-boton-hover"
                         @click="abrirFormularioEditar(cliente)"
                     >
                         Modificar datos
                     </UButton>
                     <UButton
+                        v-if="esAdministrador"
                         class="bg-boton-eliminar font-bold text-white hover:bg-boton-eliminar-hover"
                         @click="abrirFormularioContrasena(cliente)"
                     >
@@ -280,7 +286,7 @@ async function guardarContrasenaCliente() {
             </div>
         </div>
 
-        <Popups v-model:open="mostrarFormularioEditar" title="Modificar datos del cliente">
+        <Popups v-if="esAdministrador" v-model:open="mostrarFormularioEditar" title="Modificar datos del cliente">
             <p v-if="clienteEditando" class="mb-4 text-sm text-texto-formulario">
                 Cliente #{{ clienteEditando.id_cliente }} · La contraseña se modifica por separado.
             </p>
@@ -361,6 +367,7 @@ async function guardarContrasenaCliente() {
         </Popups>
 
         <Popups
+            v-if="esAdministrador"
             v-model:open="mostrarFormularioContrasena"
             title="Cambiar contraseña"
             :description="clienteParaContrasena
