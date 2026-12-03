@@ -1,6 +1,8 @@
 const CUPONES_POR_PAGINA = 20
+import { requireAdminSession } from '../../utils/requireAdminSession'
 
 export default defineEventHandler(async (event) => {
+    await requireAdminSession(event)
     const query = getQuery(event)
     const paginaSolicitada = Number(query.pagina ?? 1)
     const busqueda = query.busqueda ?? ''

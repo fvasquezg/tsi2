@@ -1,6 +1,9 @@
 // Este endpoint es para cambiar unicamente el estado del producto de activo a no activo o visceversa
 
+import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     const cod_producto = Number(getRouterParam(event, 'cod_producto'))
 
     if (!cod_producto) {

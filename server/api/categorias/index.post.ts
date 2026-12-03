@@ -1,4 +1,7 @@
+import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     // extraer los datos del formulario de la categoria
     const { nom_categoria } = await readBody(event)
 

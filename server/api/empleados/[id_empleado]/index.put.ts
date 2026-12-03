@@ -1,6 +1,9 @@
 import bcrypt from 'bcryptjs'
 
+import { requireAdminSession } from '../../../utils/requireAdminSession'
+
 export default defineEventHandler(async (event) => {
+    await requireAdminSession(event)
     const id_empleado = Number(getRouterParam(event, 'id_empleado'))
 
     // si no mandaron un código de empleado válido, se devuelve un error

@@ -1,5 +1,8 @@
 // server/api/marcas/[cod_marca]/index.delete.ts
+import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     const cod_marca = Number(getRouterParam(event, 'cod_marca'))
 
     if (!cod_marca) {

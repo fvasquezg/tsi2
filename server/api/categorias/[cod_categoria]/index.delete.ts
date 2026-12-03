@@ -1,5 +1,8 @@
 // server/api/categorias/[cod_categoria]/index.delete.ts
+import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     const cod_categoria = Number(getRouterParam(event, 'cod_categoria'))
 
     if (!cod_categoria) {

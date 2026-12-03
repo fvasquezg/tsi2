@@ -1,6 +1,8 @@
 import { validarDatosCupon } from '../../utils/validarCupon'
+import { requireAdminSession } from '../../utils/requireAdminSession'
 
 export default defineEventHandler(async (event) => {
+    await requireAdminSession(event)
     const data = validarDatosCupon(await readBody(event))
 
     try {

@@ -1,4 +1,5 @@
 const AJUSTES_POR_PAGINA = 20
+import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
 
 function parseFecha(value: unknown, nombre: string) {
     if (value === undefined || value === '') return undefined
@@ -16,6 +17,7 @@ function parseFecha(value: unknown, nombre: string) {
 }
 
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     const query = getQuery(event)
     const paginaSolicitada = Number(query.pagina ?? 1)
     const busqueda = query.busqueda ?? ''

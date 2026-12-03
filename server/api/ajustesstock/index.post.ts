@@ -1,4 +1,7 @@
+import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     // el empleado que hace el ajuste sale de la sesión, no del formulario
     const { user } = await requireUserSession(event)
 

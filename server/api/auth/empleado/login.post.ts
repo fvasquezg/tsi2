@@ -1,13 +1,19 @@
 import bcrypt from "bcryptjs";
+import { z } from 'zod'
+
+const esquemaLoginEmpleado = z.object({
+    correo: z.string().trim().email().max(50),
+    contrasena: z.string().min(1)
+})
 
 export default defineEventHandler(async (event) => {
-    //para el correo y contraseña que se envia en el form
-    const { correo, contrasena } = await readBody(event);
-    
-    //para ver si se escribio el correo y la contraseña
-    if (!correo || !contrasena) {
-        throw createError({ statusCode: 401, message: 'Credenciales no validas' });
+    const resultado = esquemaLoginEmpleado.safeParse(await readBody(event))
+    if (!resultado.success) {
+        throw createError({ statusCode: 400, message: 'Debe ingresar un correo y una contraseña válidos' })
     }
+
+    const correo = resultado.data.correo.toLowerCase()
+    const contrasena = resultado.data.contrasena
 
     //buscar el empleado en la base de datos por correo
     const empleado = await prisma.empleado.findUnique({

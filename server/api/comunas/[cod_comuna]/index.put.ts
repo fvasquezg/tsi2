@@ -3,8 +3,10 @@ function esNumeroEntero(value: unknown): value is number | string {
         && Number.isSafeInteger(Number(value))
 }
 
+import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
-    await requireUserSession(event)
+    await requireEmpleadoSession(event)
 
     const cod_comuna = Number(getRouterParam(event, 'cod_comuna'))
     if (!Number.isSafeInteger(cod_comuna) || cod_comuna < 1) {

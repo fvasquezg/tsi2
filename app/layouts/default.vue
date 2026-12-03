@@ -40,7 +40,7 @@ const navegacion = computed(() => [
 
 // Para logout
 async function logout() {
-    await $fetch('/api/auth/empleado/logout', {
+    await $fetch('/api/auth/logout', {
         method: 'POST'
     });
     await clear();

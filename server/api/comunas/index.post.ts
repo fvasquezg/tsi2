@@ -1,10 +1,12 @@
+import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
+
 function esNumeroEntero(value: unknown): value is number | string {
     return (typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''))
         && Number.isSafeInteger(Number(value))
 }
 
 export default defineEventHandler(async (event) => {
-    await requireUserSession(event)
+    await requireEmpleadoSession(event)
 
     const body: unknown = await readBody(event)
     if (!body || typeof body !== 'object' || Array.isArray(body)) {

@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const limite = Math.min(producto.stock, 255)
-    if (resultado.data.cantidad > limite && resultado.data.cantidad >= existente.cantidad) {
+    if (resultado.data.cantidad > limite) {
         throw createError({ statusCode: 409, message: 'La cantidad supera el stock disponible.' })
     }
 

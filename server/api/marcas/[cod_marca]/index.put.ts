@@ -1,6 +1,9 @@
 import fs from 'node:fs'
 
+import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     const cod_marca = Number(getRouterParam(event, 'cod_marca'))
 
     // si no mandaron un código de marca válido, se devuelve un error

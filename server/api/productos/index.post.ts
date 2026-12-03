@@ -1,7 +1,9 @@
 // server/api/productos/index.post.ts
 import fs from 'node:fs'
+import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
 
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     // extraer los datos del formulario del producto
     const { nom_producto, desc_producto, stock, stock_critico, precio_unitario, cod_marca, nombreArchivo, archivoBase64, categorias } = await readBody(event)
 

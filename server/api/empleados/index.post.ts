@@ -1,7 +1,9 @@
 // server/api/empleados/index.post.ts
 import bcrypt from 'bcryptjs'
+import { requireAdminSession } from '../../utils/requireAdminSession'
 
 export default defineEventHandler(async (event) => {
+    await requireAdminSession(event)
     // extraer los datos del formulario del empleado
     const { correo, nombres, ap_paterno, ap_materno, contrasena, tipo_cuenta } = await readBody(event)
 

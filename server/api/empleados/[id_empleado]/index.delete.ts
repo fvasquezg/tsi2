@@ -1,5 +1,8 @@
 // server/api/empleados/[id_empleado]/index.delete.ts
+import { requireAdminSession } from '../../../utils/requireAdminSession'
+
 export default defineEventHandler(async (event) => {
+    await requireAdminSession(event)
     const { user } = await requireUserSession(event)        
     const id_empleado = Number(getRouterParam(event, 'id_empleado'))
 

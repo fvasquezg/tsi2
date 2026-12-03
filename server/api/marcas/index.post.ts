@@ -1,6 +1,8 @@
 import fs from 'node:fs'
+import { requireEmpleadoSession } from '../../utils/requireEmpleadoSession'
 
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     // extraer los datos del formulario de la marca
     const { nom_marca, nombreArchivo, archivoBase64 } = await readBody(event)
 

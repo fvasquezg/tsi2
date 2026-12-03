@@ -1,7 +1,9 @@
 // server/api/productos/[cod_producto]/index.put.ts
 import fs from 'node:fs'
+import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
 
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     const cod_producto = Number(getRouterParam(event, 'cod_producto'))
 
     if (!cod_producto) {

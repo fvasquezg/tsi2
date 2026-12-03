@@ -7,6 +7,7 @@ definePageMeta({
 
 const validarLogin = z.object({
     correo: z.email({ message: 'Debe ingresar un email válido.' }),
+    contrasena: z.string().min(1, 'Debe ingresar su contraseña.')
 })
 
 const iniciandoSesion = ref(false);

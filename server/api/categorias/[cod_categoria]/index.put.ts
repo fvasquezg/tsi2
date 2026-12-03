@@ -1,4 +1,7 @@
+import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     const cod_categoria = Number(getRouterParam(event, 'cod_categoria'))
 
     // si no mandaron un código de categoría válido, se devuelve un error

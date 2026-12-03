@@ -1,4 +1,7 @@
+import { requireEmpleadoSession } from '../../../utils/requireEmpleadoSession'
+
 export default defineEventHandler(async (event) => {
+    await requireEmpleadoSession(event)
     await requireUserSession(event)
 
     const cod_comuna = Number(getRouterParam(event, 'cod_comuna'))
