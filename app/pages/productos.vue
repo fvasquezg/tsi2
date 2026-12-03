@@ -41,8 +41,25 @@ async function aplicarCategoriaDeRuta(valor: unknown) {
     }
 }
 
+async function aplicarMarcaDeRuta(valor: unknown) {
+    if (typeof valor !== 'string' || !/^\d+$/.test(valor)) return
+
+    const codMarca = Number(valor)
+    if (!Number.isSafeInteger(codMarca) || codMarca < 1) return
+
+    marcasSeleccionadas.value = [codMarca]
+
+    if (import.meta.client) {
+        const query = { ...route.query }
+        delete query.cod_marca
+        await navigateTo({ path: route.path, query }, { replace: true })
+    }
+}
+
 await aplicarCategoriaDeRuta(route.query.categoria)
+await aplicarMarcaDeRuta(route.query.cod_marca)
 watch(() => route.query.categoria, aplicarCategoriaDeRuta)
+watch(() => route.query.cod_marca, aplicarMarcaDeRuta)
 
 watch(busqueda, (texto, _anterior, onCleanup) => {
     const temporizador = setTimeout(() => {
