@@ -46,7 +46,7 @@
   min-height: 6rem;
 }
 
-:where(button) {
+:where(button:not([role="switch"])) {
   box-sizing: border-box;
   min-height: 2.75rem;
   padding-block: 0.625rem;
