@@ -116,7 +116,10 @@ export default defineEventHandler(async (event) => {
         }
 
         const descuento = cupon ? Math.round(subtotal * cupon.porcentaje_descuento / 100) : 0
-        const total = subtotal - descuento + costoEnvio
+        const subtotalConDescuento = subtotal - descuento
+        const iva = Math.round(subtotalConDescuento * TASA_IVA / 100)
+        const total_neto = subtotalConDescuento
+        const total = subtotalConDescuento + iva + costoEnvio
         if (!Number.isSafeInteger(total) || total < 0 || total > 2_147_483_647) {
             throw createError({ statusCode: 400, message: 'El total de la compra supera el monto permitido.' })
         }
@@ -138,7 +141,7 @@ export default defineEventHandler(async (event) => {
         const venta = await tx.venta.create({
             data: {
                 cliente: { connect: { id_cliente: idCliente } },
-                total_neto: Math.round(total / (1 + TASA_IVA / 100)),
+                total_neto,
                 iva: TASA_IVA,
                 total,
                 estado: 1,

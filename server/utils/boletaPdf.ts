@@ -144,8 +144,10 @@ export async function generarBoletaPdf(codVenta: number): Promise<string> {
 
                 const subtotalProductos = venta.detalles.reduce((suma, detalle) => suma + detalle.subtotal, 0)
                 const costoEnvio = venta.envio?.costo_envio ?? 0
-                const descuento = Math.max(0, subtotalProductos + costoEnvio - venta.total)
-                const montoIva = venta.total - venta.total_neto
+                const descuento = venta.cupon
+                    ? Math.round(subtotalProductos * venta.cupon.porcentaje_descuento / 100)
+                    : 0
+                const montoIva = venta.total - venta.total_neto - costoEnvio
                 const yResumen = Math.max(y + 8, documento.y + 8)
 
                 documento.moveTo(margen, yResumen).lineTo(margen + ancho, yResumen).stroke()

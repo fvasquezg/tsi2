@@ -77,7 +77,9 @@ const costoEnvio = computed(() =>
 const descuento = computed(() => cuponAplicado.value
     ? Math.round(subtotal.value * cuponAplicado.value.porcentaje_descuento / 100)
     : 0)
-const total = computed(() => subtotal.value - descuento.value + costoEnvio.value)
+const subtotalConDescuento = computed(() => subtotal.value - descuento.value)
+const iva = computed(() => Math.round(subtotalConDescuento.value * 19 / 100))
+const total = computed(() => subtotalConDescuento.value + iva.value + costoEnvio.value)
 const stockDisponible = computed(() => items.value.every(item => item.cantidad <= item.stock))
 const puedeConfirmar = computed(() =>
     listo.value
@@ -381,6 +383,10 @@ async function confirmarCompra() {
                         <div v-if="descuento > 0" class="flex justify-between gap-4 text-green-800">
                             <dt>Descuento por cupón</dt>
                             <dd class="font-medium">−{{ formatearPrecio(descuento) }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt>IVA (19%)</dt>
+                            <dd class="font-medium">{{ formatearPrecio(iva) }}</dd>
                         </div>
                         <div class="flex justify-between border-t border-fondo-login pt-3 text-base font-extrabold text-texto-login-admin">
                             <dt>Total</dt>
