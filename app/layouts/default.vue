@@ -33,6 +33,8 @@ const navegacion = computed(() => [
         { label: 'Gestor cupones', to: '/gestorCupones' },
         { label: 'Gestor stock', to: '/gestorStock' },
         { label: 'Gestor comunas', to: '/gestorComunas' },
+        { label: 'Gestor pedidos', to: '/gestorPedidos' },
+        { label: 'Gestor clientes', to: '/gestorClientes' },
     ] : !user.value ? [{ label: 'Login', to: '/login' }] : []),
 
     ...(user.value?.tipo_cuenta === 1 ? [

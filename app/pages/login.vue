@@ -77,10 +77,12 @@ async function login() {
 
             <p class="mt-5 text-center text-sm text-subtexto-login-admin">
                 ¿Aún no tienes cuenta?
-                <NuxtLink to="/registroCliente" class="font-semibold text-texto-login-admin underline">Regístrate</NuxtLink>
+                <NuxtLink to="/registroCliente" class="font-semibold text-texto-login-admin underline">Regístrate
+                </NuxtLink>
             </p>
             <p class="mt-3 text-center text-sm text-subtexto-login-admin">
-                <NuxtLink to="/loginAdmin" class="font-semibold text-texto-login-admin underline">Acceso de administración
+                <NuxtLink to="/loginAdmin" class="font-semibold text-texto-login-admin underline">Acceso de
+                    administración
                 </NuxtLink>
             </p>
         </div>
