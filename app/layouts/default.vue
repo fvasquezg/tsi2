@@ -19,8 +19,8 @@ const navegacion = computed(() => [
     { label: 'Inicio', to: '/' },
     { label: 'Productos', to: '/productos' },
     { label: 'Marcas', to: '/marcas' },
-    { label: 'Perros', to: '/perros' },
-    { label: 'Gatos', to: '/gatos' },
+    { label: 'Perros', to: '/productos?categoria=Perros' },
+    { label: 'Gatos', to: '/productos?categoria=Gatos' },
     { label: 'FAQ', to: '/faq' },
 
     ...(user.value?.tipo_cuenta === 0 || user.value?.tipo_cuenta === 1 ? [

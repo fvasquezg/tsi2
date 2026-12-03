@@ -16,12 +16,33 @@ const categoriasSeleccionadas = ref<number[]>([])
 const ordenSeleccionado = ref<OrdenProductos>('recomendados')
 const mostrarDetalleProducto = ref(false)
 const productoDetalle = ref<Producto | null>(null)
+const route = useRoute()
 const { user } = useUserSession()
 const { agregar, listo: carritoListo, actualizando: actualizandoCarrito } = useCarrito()
 const toast = useToast()
 const puedeAgregarAlCarrito = computed(() =>
     user.value?.tipo_usuario === 'cliente' && carritoListo.value && !actualizandoCarrito.value
 )
+
+const { data: categorias, pending: cargandoCategorias, error: errorCategorias } = await useFetch<Categoria[]>('/api/categorias')
+async function aplicarCategoriaDeRuta(valor: unknown) {
+    if (typeof valor !== 'string' || !valor.trim()) return
+
+    const nombreCategoria = valor.trim().toLocaleLowerCase('es-CL')
+    const categoria = (categorias.value ?? []).find(
+        item => item.nom_categoria.toLocaleLowerCase('es-CL') === nombreCategoria
+    )
+    if (categoria) categoriasSeleccionadas.value = [categoria.cod_categoria]
+
+    if (import.meta.client) {
+        const query = { ...route.query }
+        delete query.categoria
+        await navigateTo({ path: route.path, query }, { replace: true })
+    }
+}
+
+await aplicarCategoriaDeRuta(route.query.categoria)
+watch(() => route.query.categoria, aplicarCategoriaDeRuta)
 
 watch(busqueda, (texto, _anterior, onCleanup) => {
     const temporizador = setTimeout(() => {
@@ -44,7 +65,6 @@ const {
     error: errorProductos
 } = await useFetch<ProductosPaginados>('/api/productos/catalogo', { query: parametrosCatalogo })
 const { data: marcas, pending: cargandoMarcas, error: errorMarcas } = await useFetch<Marca[]>('/api/marcas')
-const { data: categorias, pending: cargandoCategorias, error: errorCategorias } = await useFetch<Categoria[]>('/api/categorias')
 
 const errorCatalogo = computed(() => errorProductos.value || errorMarcas.value || errorCategorias.value)
 const cargandoCatalogo = computed(() => cargandoProductos.value || cargandoMarcas.value || cargandoCategorias.value)
