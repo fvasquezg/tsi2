@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { getApiErrorMessage } from '~/utils/getApiErrorMessage'
+
 const route = useRoute();
 const { user, clear } = useUserSession();
 const { cantidadTotal } = useCarrito()
+const toast = useToast()
+const cerrandoSesion = ref(false)
 const cantidadCarritoVisible = computed(() => cantidadTotal.value > 99 ? '99+' : String(cantidadTotal.value))
 const etiquetaCarrito = computed(() => cantidadTotal.value === 0
     ? 'Abrir carrito, vacío'
@@ -39,11 +43,23 @@ const navegacion = computed(() => [
 
 // Para logout
 async function logout() {
-    await $fetch('/api/auth/logout', {
-        method: 'POST'
-    });
-    await clear();
-    await navigateTo('/login');
+    if (cerrandoSesion.value) return
+
+    cerrandoSesion.value = true
+    try {
+        await $fetch('/api/auth/logout', { method: 'POST' })
+        await clear()
+        await navigateTo('/login')
+    } catch (error: unknown) {
+        console.error('No se pudo cerrar la sesión.', error)
+        toast.add({
+            color: 'error',
+            title: 'No se pudo cerrar la sesión',
+            description: getApiErrorMessage(error, 'Intenta nuevamente.')
+        })
+    } finally {
+        cerrandoSesion.value = false
+    }
 }
 
 const opcionesCuenta = computed(() => [
