@@ -150,6 +150,14 @@ export function useCarrito() {
         })
     }
 
+    function limpiarDespuesDeCompra() {
+        const id = idCliente.value
+        if (id === null) return
+        items.value = []
+        clienteCargado.value = id
+        errorCarga.value = null
+    }
+
     return {
         items,
         cantidadTotal,
@@ -162,6 +170,7 @@ export function useCarrito() {
         agregar,
         cambiarCantidad,
         quitar,
-        vaciar
+        vaciar,
+        limpiarDespuesDeCompra
     }
 }

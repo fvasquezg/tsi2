@@ -135,8 +135,15 @@ async function ejecutarAccion(accion: () => Promise<unknown>) {
                     <span>{{ formatearPrecio(subtotal) }}</span>
                 </div>
                 <p class="text-sm leading-relaxed text-texto/70">
-                    El costo de envío y el total final se calcularán al implementar el proceso de compra.
+                    Elige despacho o retiro y revisa el total final en el siguiente paso.
                 </p>
+                <UButton
+                    :disabled="items.some(item => item.cantidad > Math.min(item.stock, 255)) || actualizando"
+                    class="w-full justify-center rounded-lg bg-boton px-4 py-2.5 font-bold text-texto-login-admin transition-colors hover:bg-boton-hover disabled:opacity-50"
+                    @click="navigateTo('/checkout')"
+                >
+                    Continuar
+                </UButton>
                 <NuxtLink to="/productos"
                     class="inline-flex w-full justify-center rounded-lg bg-boton px-4 py-2.5 text-center font-bold text-texto-login-admin transition-colors hover:bg-boton-hover">
                     Seguir comprando
