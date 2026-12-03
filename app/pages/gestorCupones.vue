@@ -228,7 +228,7 @@ const columns: TableColumn<Cupon>[] = [
     },
     { id: 'editar', header: 'Editar', meta: { class: { th: 'text-center', td: 'text-center' } } },
     { id: 'eliminar', header: 'Eliminar', meta: { class: { th: 'text-center', td: 'text-center' } } },
-    { id: 'activo', header: 'Estado', meta: { class: { th: 'text-center', td: 'text-center' } } }
+    { id: 'activo', header: 'Estado', meta: { class: { th: '', td: 'text-center' } } }
 ]
 
 function formatearFechaLimite(fecha: string): string {
@@ -249,164 +249,99 @@ function limpiarBusqueda() {
                 <h1 class="text-3xl font-extrabold tracking-tight text-texto sm:text-4xl">CUPONES</h1>
                 <p class="mt-3 max-w-2xl text-base leading-7 text-texto/70">Gestor de cupones de descuento.</p>
             </div>
-            <UButton
-                class="bg-boton px-4 py-2 font-bold text-texto transition-colors hover:bg-boton-hover"
-                @click="mostrarFormularioAgregar = true"
-            >
+            <UButton class="bg-boton px-4 py-2 font-bold text-texto transition-colors hover:bg-boton-hover"
+                @click="mostrarFormularioAgregar = true">
                 Agregar cupón
             </UButton>
         </section>
 
-        <UInput
-            v-model="busqueda"
-            icon="i-lucide-search"
-            class="w-full sm:max-w-md"
-            placeholder="Buscar por código..."
-            :ui="{ base: colorFondoCamposFormulario + ' focus-visible:ring-boton' }"
-        />
+        <UInput v-model="busqueda" icon="i-lucide-search" class="w-full sm:max-w-md" placeholder="Buscar por código..."
+            :ui="{ base: colorFondoCamposFormulario + ' focus-visible:ring-boton' }" />
 
-        <UAlert
-            v-if="errorCupones"
-            color="error"
-            variant="subtle"
-            title="No se pudieron cargar los cupones"
-            description="Revise que el servidor y la base de datos estén disponibles e intente recargar la página."
-        />
+        <UAlert v-if="errorCupones" color="error" variant="subtle" title="No se pudieron cargar los cupones"
+            description="Revise que el servidor y la base de datos estén disponibles e intente recargar la página." />
         <p v-else-if="cargandoCupones" class="text-center text-texto/70">Cargando cupones...</p>
-        <div
-            v-else-if="cupones.length === 0"
-            class="space-y-4 rounded-2xl border border-fondo-login bg-fondo-card p-10 text-center"
-        >
+        <div v-else-if="cupones.length === 0"
+            class="space-y-4 rounded-2xl border border-fondo-login bg-fondo-card p-10 text-center">
             <p class="text-lg font-semibold text-texto">No hay cupones que coincidan con tu búsqueda.</p>
-            <UButton
-                v-if="busqueda"
-                class="bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover"
-                @click="limpiarBusqueda"
-            >
+            <UButton v-if="busqueda" class="bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover"
+                @click="limpiarBusqueda">
                 Limpiar búsqueda
             </UButton>
         </div>
         <section v-else>
-            <UTable
-                :data="cupones"
-                :columns="columns"
-                class="rounded-2xl border border-fondo-login bg-fondo-card"
-                :ui="{
-                    th: 'px-2 py-3 text-xs font-bold text-texto',
-                    td: 'px-2 py-3 text-sm text-texto'
-                }"
-            >
+            <UTable :data="cupones" :columns="columns" class="rounded-2xl border border-fondo-login bg-fondo-card" :ui="{
+                th: 'px-2 py-3 text-xs font-bold text-texto',
+                td: 'px-2 py-3 text-sm text-texto'
+            }">
                 <template #editar-cell="{ row }">
-                    <UButton
-                        icon="i-lucide-pencil"
-                        size="md"
-                        color="neutral"
-                        variant="solid"
+                    <UButton icon="i-lucide-pencil" size="md" color="neutral" variant="solid"
                         class="bg-boton text-texto hover:bg-boton-hover"
                         :aria-label="`Editar cupón ${row.original.codigo}`"
-                        @click="abrirFormularioEditar(row.original)"
-                    />
+                        @click="abrirFormularioEditar(row.original)" />
                 </template>
                 <template #eliminar-cell="{ row }">
-                    <UButton
-                        icon="i-lucide-trash-2"
-                        size="md"
-                        color="neutral"
-                        variant="solid"
+                    <UButton icon="i-lucide-trash-2" size="md" color="neutral" variant="solid"
                         class="bg-boton-eliminar text-white hover:bg-boton-eliminar-hover"
                         :aria-label="`Eliminar cupón ${row.original.codigo}`"
-                        @click="confirmarBorrarCupon(row.original)"
-                    />
+                        @click="confirmarBorrarCupon(row.original)" />
                 </template>
                 <template #activo-cell="{ row }">
-                    <USwitch
-                        :model-value="row.original.activo"
-                        :loading="cambiandoEstado === row.original.cod_cupon"
-                        :disabled="cambiandoEstado === row.original.cod_cupon"
-                        color="primary"
+                    <USwitch :model-value="row.original.activo" :loading="cambiandoEstado === row.original.cod_cupon"
+                        :disabled="cambiandoEstado === row.original.cod_cupon" color="primary"
                         :aria-label="`Estado del cupón ${row.original.codigo}`"
-                        @update:model-value="(valor) => cambiarEstadoCupon(row.original, valor)"
-                    />
+                        @update:model-value="(valor) => cambiarEstadoCupon(row.original, valor)" />
                 </template>
             </UTable>
         </section>
 
         <div v-if="cupones.length > 0" class="flex flex-col items-center justify-between gap-3 sm:flex-row">
             <p class="text-sm text-texto/70">
-                Mostrando {{ (paginaActual - 1) * cuponesPorPagina + 1 }}–{{ (paginaActual - 1) * cuponesPorPagina + cupones.length }}
+                Mostrando {{ (paginaActual - 1) * cuponesPorPagina + 1 }}–{{ (paginaActual - 1) * cuponesPorPagina +
+                cupones.length }}
                 de {{ totalCupones }} cupones
             </p>
             <div class="flex items-center gap-3">
-                <UButton
-                    :disabled="paginaActual <= 1 || cargandoCupones"
+                <UButton :disabled="paginaActual <= 1 || cargandoCupones"
                     class="bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover disabled:opacity-50"
-                    @click="paginaActual--"
-                >
+                    @click="paginaActual--">
                     Anterior
                 </UButton>
                 <span class="text-sm text-texto">Página {{ paginaActual }} de {{ totalPaginas }}</span>
-                <UButton
-                    :disabled="paginaActual >= totalPaginas || cargandoCupones"
+                <UButton :disabled="paginaActual >= totalPaginas || cargandoCupones"
                     class="bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover disabled:opacity-50"
-                    @click="paginaActual++"
-                >
+                    @click="paginaActual++">
                     Siguiente
                 </UButton>
             </div>
         </div>
 
         <Popups v-model:open="mostrarFormularioAgregar" title="Agregar cupón">
-            <UForm
-                class="space-y-4"
-                :state="formularioNuevoCupon"
-                :schema="validarCupon"
-                @submit.prevent="guardarCupon"
-            >
+            <UForm class="space-y-4" :state="formularioNuevoCupon" :schema="validarCupon"
+                @submit.prevent="guardarCupon">
                 <UFormField label="Código" name="codigo" :ui="{ label: colorTextoFormulario }">
-                    <UInput
-                        v-model="formularioNuevoCupon.codigo"
-                        class="w-full"
-                        placeholder="Ej: DESCUENTO10"
-                        maxlength="20"
-                        :ui="{ base: colorFondoCamposFormulario }"
-                    />
+                    <UInput v-model="formularioNuevoCupon.codigo" class="w-full" placeholder="Ej: DESCUENTO10"
+                        maxlength="20" :ui="{ base: colorFondoCamposFormulario }" />
                 </UFormField>
-                <UFormField label="Porcentaje de descuento" name="porcentaje_descuento" :ui="{ label: colorTextoFormulario }">
-                    <UInput
-                        v-model="formularioNuevoCupon.porcentaje_descuento"
-                        type="number"
-                        min="1"
-                        max="100"
-                        step="1"
-                        class="w-full"
-                        placeholder="Ej: 10"
-                        :ui="{ base: colorFondoCamposFormulario }"
-                    />
+                <UFormField label="Porcentaje de descuento" name="porcentaje_descuento"
+                    :ui="{ label: colorTextoFormulario }">
+                    <UInput v-model="formularioNuevoCupon.porcentaje_descuento" type="number" min="1" max="100" step="1"
+                        class="w-full" placeholder="Ej: 10" :ui="{ base: colorFondoCamposFormulario }" />
                 </UFormField>
                 <UFormField label="Fecha límite" name="fecha_limite" :ui="{ label: colorTextoFormulario }">
-                    <UInput
-                        v-model="formularioNuevoCupon.fecha_limite"
-                        type="date"
-                        :min="fechaActualChile()"
-                        required
-                        class="w-full"
-                        :ui="{ base: colorFondoCamposFormulario }"
-                    />
+                    <UInput v-model="formularioNuevoCupon.fecha_limite" type="date" :min="fechaActualChile()" required
+                        class="w-full" :ui="{ base: colorFondoCamposFormulario }" />
                 </UFormField>
-                <UAlert v-if="errorFormularioAgregar" color="error" variant="subtle" title="No se pudo guardar" :description="errorFormularioAgregar" />
+                <UAlert v-if="errorFormularioAgregar" color="error" variant="subtle" title="No se pudo guardar"
+                    :description="errorFormularioAgregar" />
                 <div class="flex items-center justify-between gap-4 p-2">
-                    <UButton
-                        type="button"
+                    <UButton type="button"
                         class="rounded-md bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover"
-                        @click="cerrarFormularioAgregar"
-                    >
+                        @click="cerrarFormularioAgregar">
                         Cancelar
                     </UButton>
-                    <UButton
-                        type="submit"
-                        :loading="guardandoNuevoCupon"
-                        class="rounded-md bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover"
-                    >
+                    <UButton type="submit" :loading="guardandoNuevoCupon"
+                        class="rounded-md bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover">
                         Agregar cupón
                     </UButton>
                 </div>
@@ -414,81 +349,50 @@ function limpiarBusqueda() {
         </Popups>
 
         <Popups v-model:open="mostrarFormularioEditar" title="Editar cupón">
-            <UForm
-                class="space-y-4"
-                :state="formularioEditarCupon"
-                :schema="validarCupon"
-                @submit.prevent="guardarEdicionCupon"
-            >
+            <UForm class="space-y-4" :state="formularioEditarCupon" :schema="validarCupon"
+                @submit.prevent="guardarEdicionCupon">
                 <UFormField label="Código" name="codigo" :ui="{ label: colorTextoFormulario }">
-                    <UInput
-                        v-model="formularioEditarCupon.codigo"
-                        class="w-full"
-                        maxlength="20"
-                        :ui="{ base: colorFondoCamposFormulario }"
-                    />
+                    <UInput v-model="formularioEditarCupon.codigo" class="w-full" maxlength="20"
+                        :ui="{ base: colorFondoCamposFormulario }" />
                 </UFormField>
-                <UFormField label="Porcentaje de descuento" name="porcentaje_descuento" :ui="{ label: colorTextoFormulario }">
-                    <UInput
-                        v-model="formularioEditarCupon.porcentaje_descuento"
-                        type="number"
-                        min="1"
-                        max="100"
-                        step="1"
-                        class="w-full"
-                        :ui="{ base: colorFondoCamposFormulario }"
-                    />
+                <UFormField label="Porcentaje de descuento" name="porcentaje_descuento"
+                    :ui="{ label: colorTextoFormulario }">
+                    <UInput v-model="formularioEditarCupon.porcentaje_descuento" type="number" min="1" max="100"
+                        step="1" class="w-full" :ui="{ base: colorFondoCamposFormulario }" />
                 </UFormField>
                 <UFormField label="Fecha límite" name="fecha_limite" :ui="{ label: colorTextoFormulario }">
-                    <UInput
-                        v-model="formularioEditarCupon.fecha_limite"
-                        type="date"
-                        :min="fechaActualChile()"
-                        required
-                        class="w-full"
-                        :ui="{ base: colorFondoCamposFormulario }"
-                    />
+                    <UInput v-model="formularioEditarCupon.fecha_limite" type="date" :min="fechaActualChile()" required
+                        class="w-full" :ui="{ base: colorFondoCamposFormulario }" />
                 </UFormField>
-                <UAlert v-if="errorFormularioEditar" color="error" variant="subtle" title="No se pudo actualizar" :description="errorFormularioEditar" />
+                <UAlert v-if="errorFormularioEditar" color="error" variant="subtle" title="No se pudo actualizar"
+                    :description="errorFormularioEditar" />
                 <div class="flex items-center justify-between gap-4 p-2">
-                    <UButton
-                        type="button"
+                    <UButton type="button"
                         class="rounded-md bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover"
-                        @click="cerrarFormularioEditar"
-                    >
+                        @click="cerrarFormularioEditar">
                         Cancelar
                     </UButton>
-                    <UButton
-                        type="submit"
-                        :loading="guardandoCuponEditado"
-                        class="rounded-md bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover"
-                    >
+                    <UButton type="submit" :loading="guardandoCuponEditado"
+                        class="rounded-md bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover">
                         Guardar cambios
                     </UButton>
                 </div>
             </UForm>
         </Popups>
 
-        <Popups
-            v-model:open="mostrarConfirmacionBorrar"
-            title="Eliminar cupón"
-            :description="cuponBorrar ? `¿Está seguro que desea eliminar el cupón ${cuponBorrar.codigo}?` : ''"
-        >
-            <UAlert v-if="errorBorrar" color="error" variant="subtle" title="No se pudo eliminar" :description="errorBorrar" class="mb-4" />
+        <Popups v-model:open="mostrarConfirmacionBorrar" title="Eliminar cupón"
+            :description="cuponBorrar ? `¿Está seguro que desea eliminar el cupón ${cuponBorrar.codigo}?` : ''">
+            <UAlert v-if="errorBorrar" color="error" variant="subtle" title="No se pudo eliminar"
+                :description="errorBorrar" class="mb-4" />
             <div class="flex items-center justify-between gap-6">
-                <UButton
-                    type="button"
+                <UButton type="button"
                     class="w-full justify-center rounded-md bg-boton px-4 py-2 font-bold text-texto hover:bg-boton-hover"
-                    @click="cerrarConfirmacionBorrar"
-                >
+                    @click="cerrarConfirmacionBorrar">
                     Cancelar
                 </UButton>
-                <UButton
-                    type="button"
-                    :loading="borrandoCupon"
+                <UButton type="button" :loading="borrandoCupon"
                     class="w-full justify-center rounded-md bg-boton-eliminar px-4 py-2 font-bold text-white hover:bg-boton-eliminar-hover"
-                    @click="borrarCupon"
-                >
+                    @click="borrarCupon">
                     Confirmar
                 </UButton>
             </div>
