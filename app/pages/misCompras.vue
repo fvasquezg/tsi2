@@ -14,12 +14,34 @@ type Compra = {
     tipo_entrega: number
 }
 
+type ComprasPaginadas = {
+    compras: Compra[]
+    total: number
+    pagina: number
+    porPagina: number
+    totalPaginas: number
+}
+
+const paginaActual = ref(1)
+const parametrosCompras = computed(() => ({ pagina: paginaActual.value }))
 const {
-    data: compras,
+    data: resultadoCompras,
     pending: cargando,
     error,
     refresh
-} = await useFetch<Compra[]>('/api/ventas/mis-compras')
+} = await useFetch<ComprasPaginadas>('/api/ventas/mis-compras', {
+    query: parametrosCompras
+})
+const compras = computed(() => resultadoCompras.value?.compras ?? [])
+const totalCompras = computed(() => resultadoCompras.value?.total ?? 0)
+const comprasPorPagina = computed(() => resultadoCompras.value?.porPagina ?? 10)
+const totalPaginas = computed(() => resultadoCompras.value?.totalPaginas ?? 0)
+
+watch(() => resultadoCompras.value?.pagina, (pagina) => {
+    if (pagina && pagina !== paginaActual.value) {
+        paginaActual.value = pagina
+    }
+})
 
 function formatearPrecio(valor: number): string {
     return new Intl.NumberFormat('es-CL', {
@@ -111,6 +133,30 @@ function metodoPagoTexto(metodo: number): string {
                     Descargar boleta
                 </a>
             </article>
+
+            <div class="flex flex-col items-center justify-between gap-3 sm:flex-row">
+                <p class="text-sm text-texto/70">
+                    Mostrando {{ (paginaActual - 1) * comprasPorPagina + 1 }}–{{ Math.min(paginaActual * comprasPorPagina, totalCompras) }}
+                    de {{ totalCompras }} compras
+                </p>
+                <div class="flex items-center gap-3">
+                    <UButton
+                        :disabled="paginaActual <= 1 || cargando"
+                        class="bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
+                        @click="paginaActual--"
+                    >
+                        Anterior
+                    </UButton>
+                    <span class="text-sm text-texto">Página {{ paginaActual }} de {{ totalPaginas }}</span>
+                    <UButton
+                        :disabled="paginaActual >= totalPaginas || cargando"
+                        class="bg-boton px-4 py-2 font-bold text-texto-login-admin hover:bg-boton-hover disabled:opacity-50"
+                        @click="paginaActual++"
+                    >
+                        Siguiente
+                    </UButton>
+                </div>
+            </div>
         </div>
     </section>
 </template>
