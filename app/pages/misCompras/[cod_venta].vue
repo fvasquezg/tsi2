@@ -66,7 +66,7 @@ function formatearPrecio(valor: number): string {
 
 function formatearFecha(fecha: string): string {
     return new Intl.DateTimeFormat('es-CL', {
-        timeZone: 'America/Santiago',
+        timeZone: 'UTC',
         dateStyle: 'long'
     }).format(new Date(fecha))
 }

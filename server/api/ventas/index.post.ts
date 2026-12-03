@@ -37,6 +37,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const { tipo_entrega, metodo_pago, codigo_cupon, direccion_venta, cod_comuna } = resultado.data
+    const fechaCompraChile = fechaActualChile()
 
     const compra = await prisma.$transaction(async (tx) => {
         const cliente = await tx.cliente.findUnique({
@@ -85,7 +86,7 @@ export default defineEventHandler(async (event) => {
             if (
                 !encontrado
                 || !encontrado.activo
-                || encontrado.fecha_limite.toISOString().slice(0, 10) < fechaActualChile()
+                || encontrado.fecha_limite.toISOString().slice(0, 10) < fechaCompraChile
             ) {
                 throw createError({ statusCode: 400, message: 'El cupón no existe, está inactivo o está vencido.' })
             }
@@ -163,6 +164,7 @@ export default defineEventHandler(async (event) => {
 
         const venta = await tx.venta.create({
             data: {
+                fecha: new Date(`${fechaCompraChile}T00:00:00.000Z`),
                 cliente: { connect: { id_cliente: idCliente } },
                 total_neto,
                 iva: TASA_IVA,
