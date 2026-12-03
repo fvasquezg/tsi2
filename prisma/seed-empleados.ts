@@ -23,7 +23,7 @@ async function main() {
             nombres: 'Víctor Alfonso',
             ap_paterno: 'Maulen',
             ap_materno: 'Pávez',
-            contrasena: 'Admin1234',
+            contrasena: 'Petfood123',
             tipo_cuenta: 1,
         },
         {
@@ -31,16 +31,16 @@ async function main() {
             nombres: 'Camila Andrea',
             ap_paterno: 'Rojas',
             ap_materno: 'Soto',
-            contrasena: 'Vendedor1234',
-            tipo_cuenta: 2,
+            contrasena: 'Petfood123',
+            tipo_cuenta: 0,
         },
         {
             correo: 'bodega@petfood.cl',
             nombres: 'Diego Ignacio',
             ap_paterno: 'Fuentes',
             ap_materno: 'Lagos',
-            contrasena: 'Bodega1234',
-            tipo_cuenta: 2,
+            contrasena: 'Petfood123',
+            tipo_cuenta: 0,
         },
     ]
 
@@ -57,7 +57,13 @@ async function main() {
     for (const e of empleadosConHash) {
         await prisma.empleado.upsert({
             where: { correo: e.correo },
-            update: {},
+            update: {
+                nombres: e.nombres,
+                ap_paterno: e.ap_paterno,
+                ap_materno: e.ap_materno,
+                contrasena: e.contrasena,
+                tipo_cuenta: e.tipo_cuenta,
+            },
             create: {
                 correo: e.correo,
                 nombres: e.nombres,
