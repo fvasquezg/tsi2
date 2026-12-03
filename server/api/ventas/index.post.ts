@@ -1,7 +1,11 @@
 import { z } from 'zod'
 import { requireClienteSession } from '../../utils/requireClienteSession'
 import { fechaActualChile } from '#shared/utils/fechaChile'
+<<<<<<< HEAD
 import { esComunaPermitida, puedeDespacharComuna } from '#shared/utils/coberturaComunas'
+=======
+import { generarBoletaPdf } from '../../utils/boletaPdf'
+>>>>>>> b027cc29f277f4c6da267c4b9be06b54698d9c4e
 
 const esquemaCompra = z.object({
     tipo_entrega: z.union([z.literal(1), z.literal(2)]),
@@ -20,7 +24,7 @@ export default defineEventHandler(async (event) => {
 
     const { tipo_entrega, metodo_pago, codigo_cupon } = resultado.data
 
-    return await prisma.$transaction(async (tx) => {
+    const compra = await prisma.$transaction(async (tx) => {
         const cliente = await tx.cliente.findUnique({
             where: { id_cliente: idCliente },
             select: {
@@ -178,4 +182,17 @@ export default defineEventHandler(async (event) => {
             total
         }
     })
+
+    let boletaGenerada = false
+    try {
+        await generarBoletaPdf(compra.cod_venta)
+        boletaGenerada = true
+    } catch (error: unknown) {
+        console.error(`La compra #${compra.cod_venta} se registró, pero no se pudo generar su boleta PDF.`, error)
+    }
+
+    return {
+        ...compra,
+        boleta_generada: boletaGenerada
+    }
 })

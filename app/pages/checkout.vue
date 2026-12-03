@@ -28,6 +28,7 @@ type CuponAplicado = {
 type CompraRegistrada = {
     cod_venta: number
     total: number
+    boleta_generada: boolean
 }
 
 const { data: perfil, pending: cargandoPerfil, error: errorPerfil } =
@@ -139,6 +140,7 @@ async function confirmarCompra() {
             ok: true
             cod_venta: number
             total: number
+            boleta_generada: boolean
         }>('/api/ventas', {
             method: 'POST',
             body: {
@@ -149,7 +151,8 @@ async function confirmarCompra() {
         })
         compraRegistrada.value = {
             cod_venta: resultado.cod_venta,
-            total: resultado.total
+            total: resultado.total,
+            boleta_generada: resultado.boleta_generada
         }
         limpiarDespuesDeCompra()
         toast.add({
@@ -176,12 +179,31 @@ async function confirmarCompra() {
             <h2 class="mt-4 text-2xl font-bold text-texto-login-admin">¡Compra confirmada!</h2>
             <p class="mt-2 text-texto/70">Tu pedido #{{ compraRegistrada.cod_venta }} fue registrado.</p>
             <p class="mt-1 font-bold text-texto-login-admin">Total: {{ formatearPrecio(compraRegistrada.total) }}</p>
-            <NuxtLink
-                to="/productos"
-                class="mt-6 inline-flex rounded-lg bg-boton px-5 py-2.5 font-bold text-texto-login-admin transition-colors hover:bg-boton-hover"
-            >
-                Seguir comprando
-            </NuxtLink>
+            <p v-if="compraRegistrada.boleta_generada" class="mt-2 text-sm text-green-800">
+                La boleta PDF quedó guardada y disponible para descargar.
+            </p>
+            <UAlert
+                v-else
+                class="mt-4 text-left"
+                color="warning"
+                variant="subtle"
+                title="La compra se registró, pero no se pudo generar el PDF ahora."
+                description="Puedes intentar descargarlo desde Mis compras."
+            />
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <a
+                    :href="`/api/ventas/${compraRegistrada.cod_venta}/boleta`"
+                    class="inline-flex rounded-lg bg-boton px-5 py-2.5 font-bold text-texto-login-admin transition-colors hover:bg-boton-hover"
+                >
+                    Descargar boleta
+                </a>
+                <NuxtLink
+                    to="/misCompras"
+                    class="inline-flex rounded-lg border border-boton px-5 py-2.5 font-bold text-texto-login-admin transition-colors hover:bg-boton/10"
+                >
+                    Mis compras
+                </NuxtLink>
+            </div>
         </div>
 
         <div v-else-if="cargandoPerfil || cargandoComunas || cargandoCarrito || !listo"
