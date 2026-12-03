@@ -25,9 +25,15 @@ const navegacion = computed(() => [
     { label: 'Marcas', to: '/marcas' },
     { label: 'Perros', to: '/productos?categoria=Perros' },
     { label: 'Gatos', to: '/productos?categoria=Gatos' },
+    ...(!user.value ? [{ label: 'Login', to: '/login' }] : []),
+])
 
-    ...(user.value?.tipo_cuenta === 0 || user.value?.tipo_cuenta === 1 ? [
-        { label: 'Gestor categorias', to: '/gestorCategorias' },
+const opcionesGestores = computed(() => {
+    const tipoCuenta = user.value?.tipo_usuario === 'empleado' ? user.value.tipo_cuenta : undefined
+    if (tipoCuenta !== 0 && tipoCuenta !== 1) return []
+
+    return [
+        { label: 'Gestor categorías', to: '/gestorCategorias' },
         { label: 'Gestor marcas', to: '/gestorMarcas' },
         { label: 'Gestor productos', to: '/gestorProductos' },
         { label: 'Gestor cupones', to: '/gestorCupones' },
@@ -35,13 +41,13 @@ const navegacion = computed(() => [
         { label: 'Gestor comunas', to: '/gestorComunas' },
         { label: 'Gestor pedidos', to: '/gestorPedidos' },
         { label: 'Gestor clientes', to: '/gestorClientes' },
-    ] : !user.value ? [{ label: 'Login', to: '/login' }] : []),
+        ...(tipoCuenta === 1
+            ? [{ label: 'Gestor empleados', to: '/gestorEmpleados' }]
+            : [])
+    ]
+})
 
-    ...(user.value?.tipo_cuenta === 1 ? [
-        { label: 'Gestor empleados', to: '/gestorEmpleados' },
-    ] : []),
-
-])
+const gestorActivo = computed(() => opcionesGestores.value.some(opcion => isActive(opcion.to)))
 
 // Para logout
 async function logout() {
@@ -96,6 +102,22 @@ const opcionesCuenta = computed(() => [
                             : 'text-texto-login-admin font-semibold hover:bg-white/40'">
                         {{ link.label }}
                     </NuxtLink>
+                    <UDropdownMenu v-if="opcionesGestores.length" :items="opcionesGestores"
+                        :content="{ align: 'start', side: 'bottom' }" :ui="{
+                            content: 'w-56 border-2 border-borde-login-admin bg-white shadow-2xl',
+                            item: 'bg-white before:bg-white text-texto data-highlighted:not-data-disabled:text-texto data-highlighted:not-data-disabled:bg-white data-highlighted:not-data-disabled:before:bg-white focus:bg-white focus:text-texto',
+                        }">
+                        <UButton
+                            variant="ghost"
+                            trailing-icon="i-lucide-chevron-down"
+                            class="rounded-lg px-3 py-1 text-sm transition-colors"
+                            :class="gestorActivo
+                                ? 'bg-white text-texto-login-admin font-bold'
+                                : 'text-texto-login-admin font-semibold hover:bg-white/40'"
+                        >
+                            Gestores
+                        </UButton>
+                    </UDropdownMenu>
                 </nav>
                 <UDropdownMenu v-if="user" :items="opcionesCuenta" :content="{ align: 'end', side: 'bottom' }" :ui="{
                     content: 'w-56 border-2 border-borde-login-admin bg-white shadow-2xl',
